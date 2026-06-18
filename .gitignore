@@ -1,0 +1,7 @@
+# dev-only / not needed for the live site
+art/_pad/
+tools/__pycache__/
+**/__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

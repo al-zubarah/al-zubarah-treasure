@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#FFF7ED" />
+<title>الزبارة · Al Zubarah — A Treasure Storybook</title>
+<meta name="description" content="An interactive children's storybook with mini-games, following a hoopoe over Al Zubarah, Qatar." />
+
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/apple-touch-180.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Al Zubarah" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+
+<style>
+:root{
+  --primary:#F97316; --primary-d:#EA6A0A; --secondary:#FB923C; --accent:#2563EB;
+  --bg:#FFF7ED; --fg:#7A2E0B; --fg-soft:#9A3412; --muted:#F1ECE4; --border:#FED7AA;
+  --gold:#F6B73C; --gold-d:#E09A1E; --green:#3DA35D; --red:#E2553B;
+  --clay-shadow:0 10px 22px rgba(122,46,11,.18),0 3px 0 rgba(122,46,11,.10);
+  --clay-inset:inset 0 3px 6px rgba(255,255,255,.85),inset 0 -6px 12px rgba(154,52,18,.12);
+  --radius:26px; --ease-out:cubic-bezier(.16,.84,.36,1);
+  --sky-top:#bfe3f4; --sky-bot:#eaf6fc; --sand-top:#f3d79a; --sand-bot:#e3ad62;
+  --sea-top:#3a86c8; --sea-bot:#79b6df;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);overscroll-behavior:none;position:fixed;width:100%;}
+body{font-family:'Nunito',system-ui,sans-serif;color:var(--fg);-webkit-user-select:none;user-select:none;
+  touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+img{-webkit-user-drag:none;user-drag:none;}
+.hidden{display:none !important;}
+#app{position:fixed;inset:0;overflow:hidden;}
+
+/* ---- stage & scenery ---- */
+#stage{position:absolute;inset:0;overflow:hidden;cursor:pointer;transition:background .8s var(--ease-out);}
+.scenery{position:absolute;left:0;right:0;top:0;bottom:40%;pointer-events:none;}
+.band{position:absolute;left:0;right:0;pointer-events:none;}
+.sky{top:0;height:100%;background:linear-gradient(180deg,var(--sky-top),var(--sky-bot) 62%);}
+.ground{bottom:0;height:42%;}
+.ground.sand{background:linear-gradient(180deg,var(--sand-top),var(--sand-bot));border-radius:50% 50% 0 0/4% 4% 0 0;}
+.ground.sea{height:44%;background:linear-gradient(180deg,var(--sea-top),var(--sea-bot));border-radius:50% 50% 0 0/3% 3% 0 0;}
+.kind-sea .sky{background:linear-gradient(180deg,#a9def3,#e7f6fb 70%);}
+.kind-fort .sky{background:linear-gradient(180deg,#c9e6f3,#f0e7d0 78%);}
+.kind-finale .sky{background:linear-gradient(180deg,#ffe2a8,#ffd089 70%);}
+.kind-finale .ground.sand{background:linear-gradient(180deg,#f0c873,#d99a3e);}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 80% at 50% 16%,transparent 56%,rgba(122,46,11,.15) 100%);}
+.layer{position:absolute;will-change:transform,opacity;pointer-events:none;filter:drop-shadow(0 10px 8px rgba(80,40,10,.20));}
+.layer img{display:block;width:100%;height:auto;}
+
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.2%)}}
+@keyframes floatyBig{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-2.4%) rotate(1deg)}}
+@keyframes sway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
+@keyframes glowPulse{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes drift{from{transform:translateX(-5%)}to{transform:translateX(5%)}}
+@keyframes riseIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{0%{opacity:0;transform:scale(.8)}100%{opacity:1;transform:scale(1)}}
+@keyframes sparkle{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
+@keyframes pulseRing{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+.anim-float{animation:floaty 3.4s var(--ease-out) infinite;}
+.anim-floatbig{animation:floatyBig 4.6s var(--ease-out) infinite;}
+.anim-sway{transform-origin:50% 100%;animation:sway 4.2s ease-in-out infinite;}
+.anim-glow{animation:glowPulse 2.6s ease-in-out infinite;}
+.anim-drift{animation:drift 8s ease-in-out infinite alternate;}
+.spark{position:absolute;width:14px;height:14px;pointer-events:none;
+  background:radial-gradient(circle,#fff 0 30%,var(--gold) 45%,transparent 70%);border-radius:50%;
+  animation:sparkle 1.8s ease-in-out infinite;}
+
+/* ---- narration ---- */
+#narration{position:absolute;left:0;right:0;margin-inline:auto;
+  bottom:max(88px,calc(env(safe-area-inset-bottom) + 88px));width:min(720px,92vw);
+  background:rgba(255,251,244,.94);backdrop-filter:blur(8px);border:3px solid #fff;border-radius:var(--radius);
+  box-shadow:var(--clay-shadow);padding:16px 22px 14px;animation:riseIn .5s var(--ease-out);z-index:30;}
+#narration .ar{font-family:'Tajawal','Baloo Bhaijaan 2',sans-serif;direction:rtl;font-weight:500;
+  font-size:clamp(15.5px,4vw,21px);line-height:1.62;color:var(--fg);margin:0 0 6px;text-align:center;}
+#narration .en{font-family:'Nunito';font-weight:600;font-size:clamp(12px,3vw,15px);line-height:1.42;
+  color:var(--fg-soft);margin:0;text-align:center;opacity:.92;}
+
+/* ---- top bar ---- */
+#topbar{position:absolute;top:max(12px,env(safe-area-inset-top));left:0;right:0;display:flex;align-items:center;
+  justify-content:space-between;padding:0 14px;z-index:40;pointer-events:none;}
+#topbar>*{pointer-events:auto;}
+.dots{display:flex;gap:7px;align-items:center;}
+.dot{width:9px;height:9px;border-radius:50%;background:rgba(122,46,11,.22);transition:all .3s var(--ease-out);}
+.dot.on{background:var(--primary);width:22px;border-radius:6px;}
+.toolgrp{display:flex;gap:8px;}
+
+/* ---- buttons ---- */
+.btn{cursor:pointer;border:none;font-family:'Fredoka',sans-serif;font-weight:600;color:var(--fg);background:#fff;
+  border-radius:20px;box-shadow:var(--clay-shadow),var(--clay-inset);display:inline-flex;align-items:center;
+  justify-content:center;gap:8px;transition:transform .18s var(--ease-out),box-shadow .18s var(--ease-out);}
+.btn:hover{transform:translateY(-2px);} .btn:active{transform:translateY(2px) scale(.97);}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px;}
+.btn svg{width:22px;height:22px;display:block;}
+.icon-btn{width:46px;height:46px;border-radius:16px;padding:0;background:rgba(255,255,255,.9);}
+.icon-btn.off{opacity:.5;}
+.btn-pill{padding:12px 22px;font-size:clamp(15px,4vw,19px);}
+.btn-primary{background:linear-gradient(180deg,var(--secondary),var(--primary));color:#fff;
+  box-shadow:0 10px 20px rgba(249,115,22,.45),inset 0 3px 5px rgba(255,255,255,.45),inset 0 -5px 10px rgba(154,52,18,.25);}
+.btn-ghost{background:rgba(255,255,255,.82);}
+
+#nav{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;display:flex;
+  justify-content:space-between;align-items:flex-end;padding:0 16px;z-index:35;pointer-events:none;}
+#nav>*{pointer-events:auto;}
+
+/* ---- choices ---- */
+#choices{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:min(640px,92vw);
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;z-index:32;}
+.choice{cursor:pointer;border:3px solid #fff;border-radius:22px;background:rgba(255,251,244,.96);
+  box-shadow:var(--clay-shadow);padding:12px 8px 10px;text-align:center;display:flex;flex-direction:column;
+  align-items:center;gap:6px;animation:popIn .5s var(--ease-out) both;transition:transform .18s var(--ease-out);}
+.choice:nth-child(2){animation-delay:.08s} .choice:nth-child(3){animation-delay:.16s}
+.choice:hover{transform:translateY(-4px)} .choice:active{transform:scale(.96)}
+.choice:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.choice .thumb{width:60px;height:60px;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 40%,#fff,var(--muted));border-radius:50%;box-shadow:var(--clay-inset);overflow:hidden}
+.choice .thumb img{width:82%;height:82%;object-fit:contain}
+.choice .ar{font-family:'Baloo Bhaijaan 2';direction:rtl;font-weight:700;font-size:clamp(14px,3.6vw,17px);color:var(--fg);line-height:1.2}
+.choice .en{font-family:'Nunito';font-weight:700;font-size:11px;color:var(--fg-soft);text-transform:uppercase;letter-spacing:.04em}
+.choice.dimmed{opacity:.4;transform:scale(.94)} .choice.picked{outline:4px solid var(--gold);outline-offset:-2px}
+
+/* ========== MINI-GAMES ========== */
+#mini{position:absolute;inset:0;z-index:25;overflow:hidden;}
+#miniHud{position:absolute;top:max(64px,calc(env(safe-area-inset-top) + 56px));left:0;right:0;z-index:38;
+  display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 12px;}
+#miniHud>*{pointer-events:auto;}
+.mini-banner{background:rgba(255,251,244,.94);border:3px solid #fff;border-radius:18px;box-shadow:var(--clay-shadow);
+  padding:7px 16px;font-family:'Baloo Bhaijaan 2';font-weight:700;direction:rtl;color:var(--fg);
+  font-size:clamp(13px,3.8vw,17px);text-align:center;max-width:92vw;}
+.mini-banner small{display:block;font-family:'Nunito';font-weight:700;color:var(--fg-soft);font-size:.72em;direction:ltr;}
+.hearts{display:flex;gap:6px;}
+.hearts svg{width:30px;height:30px;fill:var(--red);filter:drop-shadow(0 3px 4px rgba(0,0,0,.2));transition:opacity .2s,transform .2s;}
+.hearts svg.lost{opacity:.25;transform:scale(.8);}
+.counter{display:flex;align-items:center;gap:8px;background:rgba(255,251,244,.94);border:3px solid #fff;
+  border-radius:18px;box-shadow:var(--clay-shadow);padding:5px 12px 5px 6px;}
+.counter .pic{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff,var(--muted));
+  box-shadow:var(--clay-inset);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.counter .pic img{width:80%;height:80%;object-fit:contain;}
+.counter b{font-family:'Fredoka';font-size:18px;color:var(--primary);}
+#progress{width:min(420px,84vw);height:16px;border-radius:10px;background:rgba(255,255,255,.7);
+  border:2px solid #fff;box-shadow:var(--clay-inset);overflow:hidden;position:relative;}
+#progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--secondary),var(--primary));transition:width .12s linear;}
+#progress .goal{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:22px;height:22px;}
+
+.flyer{position:absolute;z-index:30;will-change:transform;}
+.flyer img{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 8px rgba(80,40,10,.3));}
+.flyer.hit{animation:flash .25s linear 4;}
+@keyframes flash{50%{opacity:.25}}
+.obs{position:absolute;z-index:20;will-change:transform;pointer-events:none;}
+.obs img{width:100%;height:auto;display:block;}
+.cloud{position:absolute;z-index:20;will-change:transform;pointer-events:none;
+  background:radial-gradient(60% 70% at 30% 50%,#fff 0 60%,transparent 72%),
+             radial-gradient(60% 80% at 60% 45%,#fff 0 60%,transparent 74%),
+             radial-gradient(50% 70% at 80% 55%,#fff 0 60%,transparent 75%);
+  filter:drop-shadow(0 6px 6px rgba(120,140,160,.3));opacity:.96;}
+.goalHouse{position:absolute;z-index:22;will-change:transform;}
+.goalHouse img{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 8px rgba(80,40,10,.25));}
+
+/* hunt pearls */
+.seapearl{position:absolute;z-index:28;border:none;background:transparent;cursor:pointer;
+  width:clamp(46px,13vw,68px);padding:7px;display:flex;align-items:center;justify-content:center;}
+.seapearl img{width:100%;height:auto;display:block;filter:drop-shadow(0 0 6px rgba(255,255,255,.8)) drop-shadow(0 5px 5px rgba(20,60,90,.4));}
+.seapearl:focus-visible{outline:3px solid #fff;border-radius:50%;}
+.seapearl.gone{animation:collect .4s var(--ease-out) forwards;pointer-events:none;}
+@keyframes collect{to{transform:scale(.2) translateY(-30px);opacity:0}}
+
+/* puzzle */
+#puzzle{position:absolute;left:50%;top:calc(50% + 12px);transform:translate(-50%,-50%);
+  width:min(86vw,58vh);aspect-ratio:1;display:grid;gap:4px;z-index:28;
+  background:rgba(255,255,255,.5);border:3px solid #fff;border-radius:16px;box-shadow:var(--clay-shadow);padding:4px;}
+.ptile{border-radius:8px;background-image:var(--img);background-size:300% 300%;cursor:pointer;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);transition:transform .12s var(--ease-out),outline .1s;}
+.ptile:active{transform:scale(.96);}
+.ptile.sel{outline:4px solid var(--accent);outline-offset:-3px;z-index:2;}
+.ptile.fix{cursor:default;}
+#puzzleRef{position:absolute;left:50%;transform:translateX(-50%);
+  top:max(110px,calc(env(safe-area-inset-top) + 104px));width:72px;height:72px;border-radius:12px;
+  border:3px solid #fff;box-shadow:var(--clay-shadow);background-size:cover;z-index:30;opacity:.95;}
+
+.ripple{position:fixed;width:22px;height:22px;border:3px solid rgba(255,255,255,.7);border-radius:50%;
+  pointer-events:none;z-index:60;transform:translate(-50%,-50%);animation:pulseRing .6s ease-out forwards;}
+
+/* skip / mini controls bottom */
+#miniBtns{position:absolute;bottom:max(16px,calc(env(safe-area-inset-bottom) + 16px));left:0;right:0;
+  display:flex;justify-content:space-between;padding:0 16px;z-index:39;pointer-events:none;}
+#miniBtns>*{pointer-events:auto;}
+
+/* ---- overlays ---- */
+.overlay{position:absolute;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:24px;animation:riseIn .55s var(--ease-out);}
+.overlay.dim{background:rgba(255,247,237,.55);backdrop-filter:blur(3px);}
+.card-soft{background:rgba(255,251,244,.94);border:3px solid #fff;border-radius:30px;box-shadow:var(--clay-shadow);padding:26px 28px;max-width:560px;}
+.title-ar{font-family:'Baloo Bhaijaan 2';direction:rtl;font-weight:800;color:var(--primary);font-size:clamp(40px,12vw,80px);
+  line-height:1;margin:0;text-shadow:0 4px 0 #fff,0 8px 14px rgba(154,52,18,.3);}
+.title-en{font-family:'Fredoka';font-weight:700;letter-spacing:.12em;font-size:clamp(18px,5vw,30px);color:var(--accent);
+  margin:6px 0 2px;text-transform:uppercase;}
+.subtitle-ar{font-family:'Tajawal';direction:rtl;font-weight:700;font-size:clamp(16px,4.4vw,24px);color:var(--fg);margin:14px 0 0;}
+.subtitle-en{font-family:'Nunito';font-weight:700;font-size:clamp(12px,3.4vw,16px);color:var(--fg-soft);margin:2px 0 0;}
+.byline{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;font-family:'Nunito';font-size:11px;color:var(--fg-soft);opacity:.85;padding:0 18px;}
+.stars{margin:4px 0 2px;}
+.stars svg{width:34px;height:34px;margin:0 3px;fill:var(--gold);filter:drop-shadow(0 3px 4px rgba(224,154,30,.5));animation:popIn .5s var(--ease-out) both;}
+.stars svg:nth-child(2){animation-delay:.12s}.stars svg:nth-child(3){animation-delay:.24s}
+
+#loader{position:absolute;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:var(--bg);transition:opacity .5s;}
+#loader .ring{width:54px;height:54px;border:6px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media (max-width:430px){
+  .scenery{bottom:42%;}
+  #narration{width:94vw;padding:13px 16px 11px;bottom:max(80px,calc(env(safe-area-inset-bottom) + 80px));}
+  #narration .ar{font-size:clamp(15px,4.4vw,19px);line-height:1.5;}
+  #narration .en{font-size:clamp(11.5px,3.3vw,14px);}
+  #choices{width:96vw;gap:8px;top:43%;}
+  .choice .thumb{width:48px;height:48px;} .choice .ar{font-size:15px;} .choice .en{font-size:9.5px;}
+  .icon-btn{width:42px;height:42px;} .btn-pill{padding:11px 16px;font-size:16px;}
+  .dots{gap:5px;}.dot{width:7px;height:7px;}.dot.on{width:16px;}
+  .title-ar{font-size:clamp(40px,17vw,64px);} .hearts svg{width:26px;height:26px;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage"></div>
+  <div id="mini" class="hidden"></div>
+
+  <div id="topbar">
+    <button class="btn icon-btn btn-ghost" id="homeBtn" aria-label="Restart" title="Restart">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+    </button>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="toolgrp">
+      <button class="btn icon-btn btn-ghost" id="readBtn" aria-label="Read aloud" title="Read aloud">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg>
+      </button>
+      <button class="btn icon-btn btn-ghost" id="soundBtn" aria-label="Sound" title="Sound">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9c1.2 1.2 1.2 4.8 0 6"/><path d="M20 6c2.4 2.4 2.4 9.6 0 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="miniHud" class="hidden"></div>
+  <div id="miniBtns" class="hidden"></div>
+
+  <div id="narration" class="hidden"><p class="ar" id="narAr"></p><p class="en" id="narEn"></p></div>
+  <div id="choices" class="hidden"></div>
+
+  <div id="nav">
+    <button class="btn btn-pill btn-ghost" id="backBtn" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button class="btn btn-pill btn-primary" id="nextBtn">
+      <span id="nextLabel">Next</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <div id="overlay"></div>
+  <div id="loader"><div class="ring"></div></div>
+</div>
+
+<script>
+const ART='art/', S=n=>ART+n+'.png';
+function L(name,l,b,w,opt={}){return Object.assign({img:S(name),l,b,w,z:1,depth:.3},opt);}
+const SPARKS=(n,box)=>Array.from({length:n},(_,i)=>({spark:true,l:box.l+Math.random()*box.w,t:box.t+Math.random()*box.h,d:(i%5)*0.32,s:.7+Math.random()*0.8}));
+
+/* ===== STORY SCENES (walls removed, all land props grounded at b:0) ===== */
+const SCENES=[
+  {id:'s1',kind:'fort',
+   layers:[ L('fort',32,0,34,{z:2}), L('palm',7,0,13,{z:1,cls:'anim-sway'}),
+     {img:S('treasure_glow'),l:42,b:24,w:14,z:3,cls:'anim-glow',glow:true},
+     L('bird_fly1',60,30,12,{z:5,cls:'anim-float',bird:true}), ...SPARKS(4,{l:40,t:30,w:22,h:16}) ],
+   ar:'مُنْذُ أَكْثَرَ مِنْ مِئَةِ عَامٍ، وَقَفَ الهُدْهُدُ عَلَى قَلْعَةِ الزُّبَارَةِ. وَفَجْأَةً، سَمِعَ صَوْتًا يُنَادِي مِنْ قَلْبِ البُرْجِ: «هَلْ مِنْ مُسْتَكْشِفٍ لِكَنْزٍ يَعِيشُ هُنَا مُنْذُ زَمَنٍ بَعِيدٍ؟»',
+   en:'More than a hundred years ago, a hoopoe stood on Al Zubarah Fort. Suddenly it heard a voice from the heart of the tower: “Is there anyone seeking the treasure that has lived here for so very long?”'},
+
+  {id:'s2',kind:'town',
+   layers:[ L('house',9,0,16,{z:1}), L('house2',72,0,18,{z:1}), L('palm',40,0,11,{z:1,cls:'anim-sway'}),
+     L('bird_fly1',34,18,30,{z:5,cls:'anim-floatbig',bird:true}),
+     {img:S('pearl'),l:24,t:14,w:8,z:6,cls:'anim-float'},
+     {img:S('treasure_glow'),l:60,t:12,w:12,z:4,cls:'anim-glow',glow:true}, ...SPARKS(5,{l:20,t:6,w:60,h:28}) ],
+   ar:'تَعَجَّبَ الهُدْهُدُ مِمَّا سَمِعَ، وَقَالَ: «مَا هَذَا الكَنْزُ؟ أَهُوَ فِضَّةٌ؟ أَمْ ذَهَبٌ؟ أَمْ لُؤْلُؤٌ؟ لَا بُدَّ أَنْ أُخْبِرَ الشَّيْخَ بِهَذَا الِاكْتِشَافِ العَظِيمِ!»',
+   en:'The hoopoe was astonished and exclaimed: “What could this treasure be? Silver? Gold? Pearls? I must tell the Sheikh about this great discovery!”'},
+
+  {id:'s3',kind:'town',
+   layers:[ L('house2',38,0,23,{z:2}), L('house',9,0,14,{z:2}), L('house',76,0,13,{z:2}),
+     L('palm',62,0,9,{z:2,cls:'anim-sway'}), L('bird_fly1',28,46,16,{z:6,cls:'anim-drift',bird:true}) ],
+   ar:'حَلَّقَ الهُدْهُدُ فَوْقَ بُيُوتِ الزُّبَارَةِ، وَوَصَلَ إِلَى مَجْلِسِ الشَّيْخِ. وَكَانَ الشَّيْخُ يَسْتَقْبِلُ البَحَّارَةَ قَبْلَ أَنْ يَنْطَلِقُوا إِلَى البَحْرِ.',
+   en:'The hoopoe flew over the houses of Al Zubarah to the Sheikh’s majlis. The Sheikh was receiving the sailors before they set out to sea.'},
+
+  {id:'s4',kind:'sea',
+   layers:[ L('house2',82,0,16,{z:1}), L('dhow',8,0,22,{z:2,cls:'anim-float'}),
+     L('dhow',40,0,18,{z:2,cls:'anim-float'}), L('dhow',66,0,14,{z:2,cls:'anim-float'}),
+     {img:S('pearl'),l:30,b:6,w:7,z:4,cls:'anim-glow'}, {img:S('pearl'),l:54,b:3,w:6,z:4,cls:'anim-float'},
+     L('bird_fly1',22,52,15,{z:6,cls:'anim-drift',bird:true}), ...SPARKS(3,{l:28,t:52,w:34,h:12}) ],
+   ar:'كَانَ السِّرْدَالُ، قَائِدُ سُفُنِ الغَوْصِ، يَتَّجِهُ نَحْوَ السُّفُنِ لِيَبْدَأَ رِحْلَةَ الغَوْصِ بَحْثًا عَنِ اللُّؤْلُؤِ. تَوَقَّفَ الهُدْهُدُ وَقَالَ: «لِمَاذَا لَا أُقَدِّمُ لَهُمُ اللُّؤْلُؤَ بَدَلًا مِنْ رِحْلَةِ الغَوْصِ الصَّعْبَةِ؟»',
+   en:'Al-Sirdal, the captain of the diving ships, was heading out for the pearl-diving journey. The hoopoe paused: “Why not give them the pearls instead of such a difficult journey into the sea?”'},
+
+  {id:'s5',kind:'town',
+   layers:[ L('camel',12,0,22,{z:3}), L('camel',42,0,24,{z:4,flip:true}),
+     L('palm',80,0,10,{z:1,cls:'anim-sway'}), L('house',87,0,12,{z:1}),
+     L('bird_fly1',60,46,13,{z:6,cls:'anim-float',bird:true}) ],
+   ar:'نَظَرَ الهُدْهُدُ مِنْ بَعِيدٍ، فَإِذَا بِقَافِلَةٍ مِنَ الجِمَالِ مُحَمَّلَةٍ بِالبَضَائِعِ تَتَقَدَّمُ نَحْوَ الزُّبَارَةِ. وَكَانَ عَلَى ظَهْرِ بَعْضِهَا الهَوْدَجُ الَّذِي تَرْكَبُ فِيهِ الشَّيْخَاتُ.',
+   en:'From afar, the hoopoe saw a caravan of camels approaching Al Zubarah, some carrying howdahs — the covered seats for the sheikhas to ride in.'},
+
+  {id:'s6',kind:'town',choice:true,
+   layers:[ L('house',5,0,13,{z:1}), L('house2',82,0,15,{z:1}), L('palm',20,0,9,{z:1,cls:'anim-sway'}),
+     L('bird_fly1',42,58,15,{z:6,cls:'anim-float',bird:true}) ],
+   ar:'فَقَالَ الهُدْهُدُ فِي نَفْسِهِ: «مَنْ تُرَى يَسْتَحِقُّ هَذَا الكَنْزَ العَظِيمَ؟»',
+   en:'The hoopoe wondered: “Who deserves this great treasure the most?”  (Tap to choose — no wrong answer.)',
+   options:[
+     {key:'sheikhas',thumb:'camel',ar:'الشَّيْخَاتُ',en:'The Sheikhas',
+      rAr:'سَتَفْرَحُ الشَّيْخَاتُ… لَكِنَّهُنَّ سَيَرْحَلْنَ، وَيَبْقَى السُّؤَالُ.',rEn:'The sheikhas would smile — but they will travel on…'},
+     {key:'sheikh',thumb:'fort',ar:'الشَّيْخُ',en:'The Sheikh',
+      rAr:'الشَّيْخُ حَكِيمٌ عَادِلٌ… لَكِنَّ كَنْزَ وَاحِدٍ لَيْسَ كَنْزًا لِلْجَمِيعِ.',rEn:'The Sheikh is wise — yet a treasure for one is not for all…'},
+     {key:'sirdal',thumb:'dhow',ar:'السِّرْدَالُ',en:'Al-Sirdal',
+      rAr:'السِّرْدَالُ شُجَاعٌ… لَكِنَّ البَحْرَ يَمْنَحُهُ لُؤْلُؤَهُ بِالفِعْلِ.',rEn:'Al-Sirdal is brave — but the sea already gives him pearls…'}
+   ]},
+
+  {id:'s7',kind:'town',
+   layers:[ L('house',72,0,13,{z:1}), L('palm',8,0,10,{z:1,cls:'anim-sway'}),
+     L('bird_fly1',38,30,26,{z:5,cls:'anim-floatbig',bird:true}),
+     {img:S('treasure_glow'),l:44,b:50,w:12,z:4,cls:'anim-glow',glow:true} ],
+   ar:'كَانَ القَرَارُ صَعْبًا. ثُمَّ قَالَ الهُدْهُدُ: «وَمَاذَا عَنِ الأَيَّامِ القَادِمَةِ؟ لِمَاذَا لَا يَبْقَى هَذَا الكَنْزُ خَالِدًا لِيَكُونَ مِلْكًا لِجَمِيعِ أَبْنَاءِ الوَطَنِ؟»',
+   en:'It was not easy to decide. Then it thought: “But what about the days to come? Why should this treasure not remain forever — belonging to all the children of the homeland?”'},
+
+  {id:'s8',kind:'finale',
+   layers:[ L('fort',32,0,40,{z:2}), {img:S('treasure_glow'),l:40,b:22,w:24,z:3,cls:'anim-glow',glow:true},
+     L('bird_fly1',62,44,14,{z:6,cls:'anim-float',bird:true}), ...SPARKS(5,{l:34,t:18,w:34,h:30}) ],
+   ar:'عَادَ الهُدْهُدُ إِلَى البُرْجِ وَقَالَ: «يَا قَلْعَتَنَا العَرِيقَةَ، احْفَظِي هَذَا الكَنْزَ لِلْأَجْيَالِ القَادِمَةِ. فَكُلُّ حَجَرٍ كَنْزٌ فِي قُلُوبِنَا.» فَالهَدَاهِدُ تَعْرِفُ كَيْفَ تَحْفَظُ الأَسْرَارَ.',
+   en:'The hoopoe returned to the tower and said: “O our ancient fort, guard this treasure for the generations to come. Every stone is a treasure in our hearts.” For hoopoes know how to keep secrets.'}
+];
+
+/* sequence: story pages interleaved with mini-games */
+const FLOW=[
+  {t:'cover'},
+  {t:'story',s:0}, {t:'story',s:1},
+  {t:'game',g:'fly'},
+  {t:'story',s:2},
+  {t:'game',g:'hunt'},
+  {t:'story',s:3},
+  {t:'game',g:'puzzle'},
+  {t:'story',s:4}, {t:'story',s:5}, {t:'story',s:6}, {t:'story',s:7},
+  {t:'end'}
+];
+
+/* ===== refs ===== */
+const stage=document.getElementById('stage'), mini=document.getElementById('mini');
+const overlay=document.getElementById('overlay'), narration=document.getElementById('narration');
+const narAr=document.getElementById('narAr'), narEn=document.getElementById('narEn');
+const choicesEl=document.getElementById('choices'), dotsEl=document.getElementById('dots');
+const nextBtn=document.getElementById('nextBtn'), backBtn=document.getElementById('backBtn'), nextLabel=document.getElementById('nextLabel');
+const homeBtn=document.getElementById('homeBtn'), soundBtn=document.getElementById('soundBtn'), readBtn=document.getElementById('readBtn');
+const navEl=document.getElementById('nav'), miniHud=document.getElementById('miniHud'), miniBtns=document.getElementById('miniBtns');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+let pos=0, choiceMade=false, soundOn=true, readOn=false;
+let curLayers=[], flapTimer=null, flapStep=0, miniCleanup=null;
+
+const storyNodes=FLOW.filter(n=>n.t==='story').length;
+(function buildDots(){for(let i=0;i<storyNodes;i++){const d=document.createElement('div');d.className='dot';dotsEl.appendChild(d);}})();
+function storyIndexOf(p){let c=-1;for(let i=0;i<=p;i++)if(FLOW[i].t==='story')c++;return c;}
+function syncDots(){const si=FLOW[pos].t==='story'?storyIndexOf(pos):-1;
+  [...dotsEl.children].forEach((d,i)=>d.classList.toggle('on',i===si));
+  dotsEl.style.visibility=si>=0?'visible':'hidden';}
+
+/* ===== audio ===== */
+let actx=null;
+function tone(f,dur=.18,type='sine',g=.12,when=0){if(!soundOn)return;
+  try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();
+    const t=actx.currentTime+when,o=actx.createOscillator(),gn=actx.createGain();
+    o.type=type;o.frequency.value=f;o.connect(gn);gn.connect(actx.destination);
+    gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(g,t+.02);
+    gn.gain.exponentialRampToValueAtTime(.0001,t+dur);o.start(t);o.stop(t+dur+.02);}catch(e){}}
+const sPage=()=>{tone(523,.16);tone(784,.2,'sine',.09,.06);};
+const sSpark=()=>{tone(1046,.12,'triangle',.06);tone(1568,.16,'triangle',.05,.05);};
+const sGood=()=>{tone(660,.13);tone(880,.16,'sine',.08,.05);tone(1175,.2,'triangle',.05,.11);};
+const sHit=()=>tone(180,.2,'sine',.08);
+const sWin=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.22,'sine',.09,i*.1));};
+
+/* ===== read aloud ===== */
+let arVoice=null,enVoice=null;
+function pickVoices(){const vs=speechSynthesis.getVoices()||[];arVoice=vs.find(v=>/ar/i.test(v.lang))||null;enVoice=vs.find(v=>/en/i.test(v.lang))||vs[0]||null;}
+if('speechSynthesis'in window){pickVoices();speechSynthesis.onvoiceschanged=pickVoices;}
+function speak(sc){if(!readOn||!('speechSynthesis'in window)||!sc)return;speechSynthesis.cancel();
+  const say=(t,v,l,r)=>{const u=new SpeechSynthesisUtterance(t);if(v)u.voice=v;u.lang=l;u.rate=r;u.pitch=1.05;speechSynthesis.speak(u);};
+  if(sc.ar&&arVoice)say(sc.ar,arVoice,'ar',.92); if(sc.en)say(sc.en,enVoice,'en-US',.96);}
+const stopSpeak=()=>{if('speechSynthesis'in window)speechSynthesis.cancel();};
+
+/* ===== scene rendering ===== */
+let sceneryEl=null;
+function clearStage(){stage.innerHTML='';sceneryEl=null;curLayers=[];if(flapTimer){clearInterval(flapTimer);flapTimer=null;}}
+function backdrop(kind){const sky=document.createElement('div');sky.className='band sky';stage.appendChild(sky);
+  const g=document.createElement('div');g.className='band ground '+(kind==='sea'?'sea':'sand');stage.appendChild(g);
+  sceneryEl=document.createElement('div');sceneryEl.className='scenery';stage.appendChild(sceneryEl);}
+function renderLayers(layers){const root=sceneryEl||stage;
+  layers.forEach(p=>{
+    if(p.spark){const s=document.createElement('div');s.className='spark';s.style.left=p.l+'%';s.style.top=p.t+'%';
+      s.style.animationDelay=(p.d||0)+'s';s.style.transform=`scale(${p.s||1})`;if(reduce)s.style.opacity='.8';root.appendChild(s);return;}
+    const el=document.createElement('div');el.className='layer'+(p.cls&&!reduce?(' '+p.cls):'');
+    el.style.left=p.l+'%';el.style.width=p.w+'%';el.style.zIndex=p.z||1;
+    if(p.b!=null)el.style.bottom=p.b+'%';if(p.t!=null)el.style.top=p.t+'%';
+    el.dataset.depth=p.depth||.3;
+    if(p.glow){el.style.aspectRatio='1';el.style.borderRadius='50%';
+      el.style.background='radial-gradient(circle, rgba(255,247,214,.95) 0%, rgba(246,183,60,.6) 32%, rgba(246,183,60,0) 70%)';
+      root.appendChild(el);curLayers.push(el);return;}
+    const im=document.createElement('img');im.src=p.img;im.alt='';if(p.bird)im.dataset.bird='1';
+    if(p.flip)im.style.transform='scaleX(-1)';el.appendChild(im);root.appendChild(el);curLayers.push(el);
+  });
+  startFlap();}
+const FLAP=[S('bird_fly1'),S('bird_fly2'),S('bird_fly3'),S('bird_fly2')];
+function startFlap(){const birds=[...stage.querySelectorAll('img[data-bird]')];if(!birds.length||reduce)return;flapStep=0;
+  flapTimer=setInterval(()=>{flapStep=(flapStep+1)%FLAP.length;birds.forEach(b=>{const f=b.style.transform.includes('-1');b.src=FLAP[flapStep];});},170);}
+
+/* ===== top-level render dispatch ===== */
+function show(el,on){el.classList.toggle('hidden',!on);}
+function cleanupMini(){if(miniCleanup){miniCleanup();miniCleanup=null;}mini.innerHTML='';show(mini,false);
+  show(miniHud,false);miniHud.innerHTML='';show(miniBtns,false);miniBtns.innerHTML='';}
+
+function render(){
+  const node=FLOW[pos];
+  stopSpeak(); cleanupMini();
+  stage.className=''; clearStage(); overlay.className='hidden'; overlay.innerHTML='';
+  show(choicesEl,false); choicesEl.innerHTML=''; choiceMade=false;
+  if(node.t==='cover'){renderCover();syncDots();return;}
+  if(node.t==='end'){renderEnd();syncDots();return;}
+  if(node.t==='game'){renderGame(node.g);syncDots();return;}
+  // story
+  const sc=SCENES[node.s];
+  stage.className='kind-'+sc.kind; stage.style.cursor='pointer';
+  backdrop(sc.kind); renderLayers(sc.layers||[]);
+  narAr.textContent=sc.ar||''; narEn.textContent=sc.en||''; show(narration,true);
+  narration.style.animation='none';void narration.offsetWidth;narration.style.animation='';
+  show(navEl,true); backBtn.style.visibility='visible';
+  nextLabel.textContent=(pos===FLOW.length-2)?'Finish':'Next';
+  if(sc.choice){renderChoices(sc);nextBtn.style.visibility='hidden';}else nextBtn.style.visibility='visible';
+  syncDots(); speak(sc);
+  if((sc.layers||[]).some(l=>l.spark||l.glow))sSpark(); else sPage();
+}
+
+function renderChoices(sc){show(choicesEl,true);
+  sc.options.forEach(opt=>{const c=document.createElement('button');c.className='choice';c.type='button';c.setAttribute('aria-label',opt.en);
+    c.innerHTML=`<span class="thumb"><img src="${S(opt.thumb)}" alt=""></span><span class="ar">${opt.ar}</span><span class="en">${opt.en}</span>`;
+    c.addEventListener('click',e=>{e.stopPropagation();pickChoice(opt,c);});choicesEl.appendChild(c);});}
+function pickChoice(opt,el){sGood();choiceMade=true;[...choicesEl.children].forEach(c=>c.classList.add('dimmed'));
+  el.classList.remove('dimmed');el.classList.add('picked');narAr.textContent=opt.rAr;narEn.textContent=opt.rEn;
+  narration.style.animation='none';void narration.offsetWidth;narration.style.animation='';
+  nextLabel.textContent='Keep thinking';nextBtn.style.visibility='visible';if(readOn)speak({ar:opt.rAr,en:opt.rEn});}
+
+/* ===== navigation ===== */
+function go(p){stopSpeak();pos=Math.max(0,Math.min(FLOW.length-1,p));render();
+  const n=FLOW[pos];if(n.t==='story')sPage();}
+function next(){const n=FLOW[pos];if(n.t==='story'){const sc=SCENES[n.s];if(sc.choice&&!choiceMade)return;}if(pos<FLOW.length-1)go(pos+1);}
+function prev(){
+  // step back to the previous STORY/cover node (skip replaying a finished mini-game forward)
+  let p=pos-1; while(p>0&&FLOW[p].t==='game')p--; if(p>=0)go(p);
+}
+stage.addEventListener('click',()=>{const n=FLOW[pos];if(n.t!=='story')return;const sc=SCENES[n.s];if(sc.choice&&!choiceMade)return;next();});
+nextBtn.addEventListener('click',e=>{e.stopPropagation();next();});
+backBtn.addEventListener('click',e=>{e.stopPropagation();prev();});
+homeBtn.addEventListener('click',e=>{e.stopPropagation();go(0);});
+soundBtn.addEventListener('click',e=>{e.stopPropagation();soundOn=!soundOn;soundBtn.classList.toggle('off',!soundOn);if(soundOn)sPage();});
+readBtn.addEventListener('click',e=>{e.stopPropagation();readOn=!readOn;readBtn.classList.toggle('off',!readOn);
+  const n=FLOW[pos];if(readOn&&n.t==='story')speak(SCENES[n.s]);else stopSpeak();});
+addEventListener('keydown',e=>{const n=FLOW[pos];
+  if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '){if(n.t==='game')return;e.preventDefault();
+    if(n.t==='cover'){go(1);return;}if(n.t==='end'){go(0);return;}next();}
+  else if(e.key==='ArrowLeft'){if(n.t==='game')return;e.preventDefault();prev();}});
+
+/* swipe (story only) */
+let tx=0,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+addEventListener('touchend',e=>{const n=FLOW[pos];if(n.t!=='story')return;
+  const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy))return;const sc=SCENES[n.s];
+  if(dx<0){if(!(sc.choice&&!choiceMade))next();}else prev();},{passive:true});
+
+/* parallax */
+function parallax(nx,ny){if(reduce)return;curLayers.forEach(el=>{const d=parseFloat(el.dataset.depth)||.3;
+  el.style.transform=`translate(${nx*d*14}px,${ny*d*9}px)`;});}
+addEventListener('pointermove',e=>{if(FLOW[pos].t!=='story')return;parallax((e.clientX/innerWidth-.5)*2,(e.clientY/innerHeight-.5)*2);});
+
+/* ===== COVER ===== */
+function renderCover(){
+  stage.className='kind-town';backdrop('town');
+  renderLayers([ L('house',8,0,14,{z:2}),L('house2',26,0,16,{z:2}),L('house',46,0,12,{z:2}),L('house2',64,0,15,{z:2}),
+    L('palm',40,0,9,{z:2,cls:'anim-sway'}),L('palm',82,0,10,{z:2,cls:'anim-sway'}),
+    L('bird_fly1',58,28,22,{z:7,cls:'anim-floatbig',bird:true}) ]);
+  show(narration,false);show(choicesEl,false);show(navEl,false);dotsEl.style.visibility='hidden';
+  overlay.className='overlay';
+  overlay.innerHTML=`<div class="card-soft">
+    <h1 class="title-ar">الزُّبَارَة</h1><div class="title-en">Al Zubarah</div>
+    <div class="subtitle-ar">كَنْزٌ بَيْنَ جُدْرَانِ القَلْعَةِ</div>
+    <div class="subtitle-en">A Treasure Storybook — with mini-games!</div>
+    <button class="btn btn-pill btn-primary" id="startBtn" style="margin-top:22px;font-size:20px;padding:14px 30px;">
+      <svg viewBox="0 0 24 24" fill="currentColor" style="width:22px;height:22px"><path d="M8 5v14l11-7z"/></svg><span>ابدأ · Start</span></button></div>
+    <div class="byline">قصة: موزة بنت ثاني آل ثاني · Story by Moza Thani Al-Thani</div>`;
+  document.getElementById('startBtn').addEventListener('click',e=>{e.stopPropagation();
+    try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();}catch(_){}
+    go(1);});
+}
+/* ===== END ===== */
+function renderEnd(){stopSpeak();stage.className='kind-finale';backdrop('finale');
+  renderLayers([ L('fort',32,0,40,{z:2}),{img:S('treasure_glow'),l:40,b:22,w:24,z:3,cls:'anim-glow',glow:true},
+    L('bird_fly1',70,52,13,{z:6,cls:'anim-drift',bird:true}),...SPARKS(5,{l:30,t:16,w:40,h:32}) ]);
+  show(narration,false);show(choicesEl,false);show(navEl,false);dotsEl.style.visibility='hidden';sSpark();
+  overlay.className='overlay';
+  overlay.innerHTML=`<div class="card-soft">
+    <div class="stars">${star()+star()+star()}</div>
+    <div class="subtitle-ar" style="color:var(--primary);font-family:'Baloo Bhaijaan 2';font-weight:800;font-size:clamp(22px,6vw,34px);margin:0">الكَنْزُ الحَقِيقِيُّ هُوَ تُرَاثُنَا</div>
+    <div class="title-en" style="font-size:clamp(15px,4.4vw,22px);margin-top:6px">The real treasure is our heritage</div>
+    <div class="subtitle-en" style="margin-top:14px;max-width:440px;line-height:1.6">Al Zubarah keeps its secret for all the children of the homeland.</div>
+    <button class="btn btn-pill btn-primary" id="againBtn" style="margin-top:22px;font-size:19px;padding:13px 28px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>اقرأ مرة أخرى · Read again</span></button></div>
+    <div class="byline">A UNESCO World Heritage site · State of Qatar</div>`;
+  document.getElementById('againBtn').addEventListener('click',e=>{e.stopPropagation();go(0);});}
+function star(){return '<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.1 6.6.8-4.9 4.6 1.3 6.5L12 17.5 6.1 20.6l1.3-6.5L2.5 8.9l6.6-.8z"/></svg>';}
+
+/* ===================================================================
+   MINI-GAMES
+   =================================================================== */
+function renderGame(g){
+  show(navEl,false); show(narration,false); show(choicesEl,false);
+  show(mini,true); show(miniHud,true); show(miniBtns,true);
+  stage.style.cursor='default';
+  // skip button (user freedom) on every mini-game
+  miniBtns.innerHTML=`<span></span><button class="btn btn-pill btn-ghost" id="skipBtn" style="padding:9px 16px;font-size:14px;">
+    <span>تخطّي · Skip</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l8 8-8 8M14 4v16"/></svg></button>`;
+  document.getElementById('skipBtn').addEventListener('click',e=>{e.stopPropagation();win();});
+  if(g==='fly')startFly(); else if(g==='hunt')startHunt(); else if(g==='puzzle')startPuzzle();
+}
+function win(){ sWin(); next(); }
+
+/* ---------- 1) FLYING GAME — 2.5D "you are the hoopoe" ----------
+   Obstacles rush toward the camera from a vanishing point, growing with depth.
+   You ARE the bird (big, near the camera): slide left/right to dodge, reach the Sheikh's house. */
+function startFly(){
+  const HZ=0.40;                         // horizon / vanishing point (fraction from top)
+  const skyEl=document.createElement('div');skyEl.className='band sky';
+  skyEl.style.background='linear-gradient(180deg,#bfe3f4,#dceef9 '+(HZ*100)+'%)';mini.appendChild(skyEl);
+  const grd=document.createElement('div');
+  grd.style.cssText='position:absolute;left:0;right:0;bottom:0;height:'+((1-HZ)*100)+'%;'+
+    'background:radial-gradient(140% 120% at 50% 0%, #f6dca0 0%, #e9b86a 55%, #d99a3e 100%);';
+  mini.appendChild(grd);
+  // faint perspective lines toward the vanishing point
+  const lines=document.createElement('div');
+  lines.style.cssText='position:absolute;left:0;right:0;bottom:0;height:'+((1-HZ)*100)+'%;pointer-events:none;opacity:.18;'+
+    'background:repeating-conic-gradient(from 90deg at 50% 0%, rgba(122,46,11,.5) 0deg 0.6deg, transparent 0.6deg 9deg);';
+  mini.appendChild(lines);
+
+  miniHud.innerHTML='<div class="mini-banner">أَنْتَ الهُدْهُد! حَرِّكْ يَمِينًا وَيَسَارًا لِتَتَجَنَّبَ النَّخِيلَ وَالغُيُومَ وَتَصِلَ إِلَى بَيْتِ الشَّيْخِ.'+
+    '<small>You are the hoopoe — slide left/right to dodge, and reach the Sheikh’s house!</small></div>'+
+    '<div class="hearts" id="hearts">'+heart()+heart()+heart()+'</div>'+
+    '<div id="progress"><i></i><img class="goal" src="'+S('house2')+'" alt=""></div>';
+  const bar=miniHud.querySelector('#progress>i');
+
+  const flyer=document.createElement('div');flyer.className='flyer';flyer.style.width='26%';flyer.style.zIndex=40;
+  flyer.innerHTML='<img src="'+S('bird_fly1')+'" alt="" data-bird="1">';mini.appendChild(flyer);
+  startFlap();
+
+  const W=()=>mini.clientWidth||1, H=()=>mini.clientHeight||1;
+  const birdYf=0.80;                      // bird plane (where collisions happen)
+  let birdX=0.5, targetX=0.5;
+  let obstacles=[], spawnT=.5, elapsed=0, target=22, travel=2.6, hearts=3, invuln=0, arriving=false, goal=null, done=false;
+  let last=performance.now(), raf=0;
+
+  function setX(cx){const r=mini.getBoundingClientRect();targetX=Math.max(.12,Math.min(.88,(cx-r.left)/r.width));}
+  const onMove=e=>setX(e.touches?e.touches[0].clientX:e.clientX);
+  mini.addEventListener('pointermove',onMove);mini.addEventListener('touchmove',onMove,{passive:true});
+  mini.addEventListener('touchstart',onMove,{passive:true});
+  const onKey=e=>{if(e.key==='ArrowLeft')targetX=Math.max(.12,targetX-.12);if(e.key==='ArrowRight')targetX=Math.min(.88,targetX+.12);};
+  addEventListener('keydown',onKey);
+
+  function project(z,lane){const p=z*z;return{scale:0.14+p*1.05, sx:0.5+lane*0.46*(0.25+0.75*z), sy:HZ+(birdYf-HZ)*p};}
+  function place(el,z,lane,cloud){const pr=project(z,lane);
+    const baseW=cloud?26:15, w=baseW*pr.scale;
+    el.style.left=(pr.sx*100)+'%'; el.style.top=(pr.sy*100)+'%'; el.style.width=w+'%';
+    if(cloud){el.style.height=(w*.62)+'%';el.style.transform='translate(-50%,-50%)';}
+    else el.style.transform='translate(-50%,-100%)';
+    el.style.zIndex=20+Math.floor(z*30);}
+  function spawn(){const lane=Math.random()*2-1, cloud=Math.random()<0.4;
+    const el=document.createElement('div');el.className=cloud?'cloud':'obs';
+    el.dataset.lane=lane;el.dataset.z='0';el.dataset.hit='0';el.dataset.cloud=cloud?'1':'0';
+    if(!cloud)el.innerHTML='<img src="'+S('palm')+'" alt="">';
+    place(el,0,lane,cloud);mini.appendChild(el);obstacles.push(el);}
+  function loseHeart(){if(invuln>0)return;hearts--;invuln=1.4;sHit();flyer.classList.add('hit');
+    const hs=miniHud.querySelectorAll('#hearts svg');if(hs[hearts])hs[hearts].classList.add('lost');
+    setTimeout(()=>flyer.classList.remove('hit'),1000);
+    if(hearts<=0){obstacles.forEach(o=>o.remove());obstacles=[];elapsed=0;arriving=false;if(goal){goal.remove();goal=null;}
+      hearts=3;invuln=1.6;miniHud.querySelectorAll('#hearts svg').forEach(s=>s.classList.remove('lost'));}}
+
+  function loop(now){
+    if(done)return;
+    const dt=Math.min(.05,(now-last)/1000);last=now;
+    if(H()<2){raf=requestAnimationFrame(loop);return;}
+    elapsed+=dt; if(invuln>0)invuln-=dt;
+    birdX+=(targetX-birdX)*Math.min(1,dt*9);
+    flyer.style.left=(birdX*100)+'%'; flyer.style.top=(birdYf*100)+'%';
+    flyer.style.transform='translate(-50%,-50%) rotate('+((targetX-birdX)*45)+'deg)';
+
+    if(!arriving){ spawnT-=dt; if(spawnT<=0){spawn();spawnT=0.85;}
+      bar.style.width=Math.min(100,elapsed/target*100)+'%';
+      if(elapsed>=target){arriving=true;
+        goal=document.createElement('div');goal.className='goalHouse';goal.dataset.z='0';
+        goal.innerHTML='<img src="'+S('house2')+'" alt="">';mini.appendChild(goal);}
+    }
+    for(let i=obstacles.length-1;i>=0;i--){const o=obstacles[i];
+      let z=parseFloat(o.dataset.z)+dt/travel; o.dataset.z=z; const lane=parseFloat(o.dataset.lane), cloud=o.dataset.cloud==='1';
+      place(o,z,lane,cloud);
+      const pr=project(z,lane);
+      if(invuln<=0 && o.dataset.hit==='0' && z>0.84 && z<1.08 && Math.abs(pr.sx-birdX)<0.12){o.dataset.hit='1';loseHeart();}
+      if(z>1.2){o.remove();obstacles.splice(i,1);}
+    }
+    if(goal){let z=parseFloat(goal.dataset.z)+dt/travel; goal.dataset.z=z; const pr=project(z,0);
+      const w=34*pr.scale; goal.style.left='50%';goal.style.top=(pr.sy*100)+'%';goal.style.width=w+'%';
+      goal.style.transform='translate(-50%,-100%)';goal.style.zIndex=20+Math.floor(z*30);
+      if(z>=1){done=true;cleanup();win();return;}}
+    raf=requestAnimationFrame(loop);
+  }
+  raf=requestAnimationFrame(loop);
+  function cleanup(){done=true;cancelAnimationFrame(raf);mini.removeEventListener('pointermove',onMove);
+    mini.removeEventListener('touchmove',onMove);mini.removeEventListener('touchstart',onMove);removeEventListener('keydown',onKey);}
+  miniCleanup=cleanup;
+}
+function heart(){return '<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9C1 9 2.5 5 6 5c2 0 3.2 1.2 4 2.3C10.8 6.2 12 5 14 5c3.5 0 5 4 3.5 7-2.5 4.5-9.5 9-9.5 9z"/></svg>';}
+
+/* ---------- 2) PEARL HUNT ---------- */
+function startHunt(){
+  stage.className='kind-sea'; backdrop('sea');
+  renderLayers([ L('house2',84,0,15,{z:1}),L('dhow',10,0,20,{z:2,cls:'anim-float'}),L('dhow',62,0,16,{z:2,cls:'anim-float'}),
+    L('bird_fly1',40,58,13,{z:6,cls:'anim-drift',bird:true}) ]);
+  const TOTAL=8; let left=TOTAL;
+  miniHud.innerHTML=`<div class="mini-banner">اجْمَعِ اللُّؤْلُؤَ مِنَ البَحْرِ!<small>Tap each pearl to collect it</small></div>
+    <div class="counter"><span class="pic"><img src="${S('pearl')}" alt=""></span><b id="pc">${TOTAL}</b><span style="font-family:'Tajawal';font-weight:700;font-size:13px;color:var(--fg-soft)">مُتَبَقٍّ · left</span></div>`;
+  const pc=document.getElementById('pc');
+  // scatter pearls in the sea region (lower part of screen, below the horizon ~ top 60%-90%)
+  const placed=[];
+  for(let i=0;i<TOTAL;i++){
+    let x,y,tries=0;
+    do{ x=8+Math.random()*84; y=60+Math.random()*30; tries++; }
+    while(tries<30 && placed.some(p=>Math.abs(p.x-x)<12 && Math.abs(p.y-y)<10));
+    placed.push({x,y});
+    const b=document.createElement('button');b.className='seapearl';b.type='button';b.setAttribute('aria-label','pearl');
+    b.style.left=x+'%';b.style.top=y+'%';
+    if(!reduce)b.style.animation=`floaty ${3+Math.random()*1.5}s ease-in-out ${Math.random()}s infinite`;
+    b.innerHTML=`<img src="${S('pearl')}" alt="">`;
+    b.addEventListener('click',e=>{e.stopPropagation();if(b.classList.contains('gone'))return;
+      b.classList.add('gone');sGood();
+      left--; pc.textContent=left;                 // count DOWN
+      const remove=()=>b.remove();                 // pearl truly disappears
+      b.addEventListener('animationend',remove,{once:true}); setTimeout(remove,500);
+      if(left<=0){setTimeout(()=>{cleanup();win();},480);}});
+    mini.appendChild(b);
+  }
+  function cleanup(){}
+  miniCleanup=cleanup;
+}
+
+/* ---------- 3) PUZZLE ---------- */
+function startPuzzle(){
+  stage.className='kind-town'; backdrop('town');
+  const N=3, IMG='url(art/puzzle_caravan.png)';
+  miniHud.innerHTML=`<div class="mini-banner">رَكِّبِ الصُّورَةَ! بَدِّلْ بَيْنَ القِطَعِ.<small>Build the picture — tap two tiles to swap them</small></div>`;
+  const ref=document.createElement('div');ref.id='puzzleRef';ref.style.backgroundImage=IMG;mini.appendChild(ref);
+  const grid=document.createElement('div');grid.id='puzzle';grid.style.gridTemplateColumns=`repeat(${N},1fr)`;mini.appendChild(grid);
+  // order[i] = which correct-cell's image is shown at position i
+  let order=[...Array(N*N).keys()];
+  do{ for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];} }
+  while(order.every((v,i)=>v===i)); // ensure shuffled
+  let sel=-1;
+  const tiles=[];
+  function paint(){grid.innerHTML='';tiles.length=0;
+    order.forEach((cell,i)=>{
+      const t=document.createElement('div');t.className='ptile';t.dataset.pos=i;
+      const cx=(cell%N)/(N-1)*100, cy=Math.floor(cell/N)/(N-1)*100;
+      t.style.setProperty('--img',IMG);t.style.backgroundPosition=`${cx}% ${cy}%`;
+      if(sel===i)t.classList.add('sel');
+      t.addEventListener('click',e=>{e.stopPropagation();tap(i);});
+      grid.appendChild(t);tiles.push(t);
+    });}
+  function tap(i){
+    if(sel===-1){sel=i;tiles[i].classList.add('sel');tone(620,.1);return;}
+    if(sel===i){sel=-1;tiles[i].classList.remove('sel');return;}
+    [order[sel],order[i]]=[order[i],order[sel]];sel=-1;sGood();paint();
+    if(order.every((v,k)=>v===k)){ // solved
+      grid.querySelectorAll('.ptile').forEach(t=>t.classList.add('fix'));
+      setTimeout(()=>{cleanup();win();},500);
+    }
+  }
+  paint();
+  function cleanup(){}
+  miniCleanup=cleanup;
+}
+
+/* ===== boot ===== */
+function preload(){const names=['bird_fly1','bird_fly2','bird_fly3','fort','house','house2','palm','dhow','camel','pearl'];
+  return Promise.all(names.map(n=>new Promise(r=>{const im=new Image();im.onload=im.onerror=r;im.src=S(n);}))
+    .concat(new Promise(r=>{const im=new Image();im.onload=im.onerror=r;im.src='art/puzzle_caravan.png';})));}
+soundBtn.classList.remove('off'); readBtn.classList.add('off');
+preload().then(()=>{render();const l=document.getElementById('loader');l.style.opacity='0';setTimeout(()=>l.remove(),500);});
+if('serviceWorker'in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+</script>
+</body>
+</html>
