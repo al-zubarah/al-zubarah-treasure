@@ -1,4 +1,9 @@
 <!DOCTYPE html>
+<!--
+  لُعْبَةُ الزُّبَارَة — صَفْحَةُ وِيب واحِدَة (HTML + CSS + JavaScript).
+  HTML = هَيْكَلُ الصَّفْحَة، <style> = الأَلْوانُ وَالتَّنْسيق (CSS)، <script> = الأَوامِرُ (JavaScript).
+  صَنَعْتُها بِمُساعَدَةِ الذَّكاءِ الاِصْطِناعِيّ. كُلُّ قِسْمٍ مَشْروحٌ بِمُلاحَظاتٍ عَرَبِيَّة.
+-->
 <html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8" />
@@ -20,6 +25,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
 
 <style>
+/* ===== الأَلْوانُ وَالتَّنْسيق (CSS) =====
+   CSS يُشْبِهُ دِهانَ البَيْتِ وَتَرْتيبَه: يُحَدِّدُ الأَلْوانَ وَالأَحْجامَ وَأَماكِنَ العَناصِر.
+   :root فيها مُتَغَيِّراتُ الأَلْوانِ الرَّئيسِيَّةِ لِلُعْبَة (بُرْتُقالِيّ صَحْراوِيّ + أَزْرَقُ سَماء). */
 :root{
   --primary:#F97316; --primary-d:#EA6A0A; --secondary:#FB923C; --accent:#2563EB;
   --bg:#FFF7ED; --fg:#7A2E0B; --fg-soft:#9A3412; --muted:#F1ECE4; --border:#FED7AA;
@@ -269,11 +277,23 @@ img{-webkit-user-drag:none;user-drag:none;}
 </div>
 
 <script>
+/* ============================================================
+   لُعْبَةُ الزُّبَارَة — كُلُّ الأَوامِر (الكود) مَكْتوبَةٌ هُنا بِلُغَةِ JavaScript.
+   الفِكْرَة: نُخَزِّنُ القِصَّةَ وَالأَلْعابَ كَبَياناتٍ (SCENES و FLOW)،
+   ثُمَّ نَرْسُمُها عَلى الشّاشَةِ وَنَسْتَمِعُ لِلَمْسِ الطِّفْل.
+   ============================================================ */
+
+// مُخْتَصَر: يُعيدُ مَسارَ صورَةٍ داخِلَ مُجَلَّدِ art/ . مِثال: S('fort') => 'art/fort.png'
 const ART='art/', S=n=>ART+n+'.png';
+// L: تُنْشِئُ "طَبَقَة" (صورَة) لِلْمَشْهَد. name=اسمُ الصورَة، l=البُعْدُ مِنَ اليَسار٪، b=مِنَ الأَسْفَل٪، w=العَرْض٪
 function L(name,l,b,w,opt={}){return Object.assign({img:S(name),l,b,w,z:1,depth:.3},opt);}
+// SPARKS: تَصْنَعُ عَدَداً (n) مِنَ النُّجَيْماتِ اللّامِعَةِ في مَكانٍ عَشْوائِيٍّ داخِلَ الصُّنْدوقِ box
 const SPARKS=(n,box)=>Array.from({length:n},(_,i)=>({spark:true,l:box.l+Math.random()*box.w,t:box.t+Math.random()*box.h,d:(i%5)*0.32,s:.7+Math.random()*0.8}));
 
-/* ===== STORY SCENES (walls removed, all land props grounded at b:0) ===== */
+/* ===== صَفَحاتُ القِصَّة =====
+   SCENES: قائِمَةٌ بِكُلِّ صَفَحاتِ القِصَّة. كُلُّ صَفْحَةٍ فيها:
+   kind=نَوْعُ الخَلْفِيَّة (قَلْعَة/مَدينَة/بَحْر)، layers=الرُّسومُ الظّاهِرَة،
+   ar=النَّصُّ بِالعَرَبِيَّة، en=بِالإِنْجِليزِيَّة. (لا نَسْتَعْمِلُ الجُدْرانَ حَتّى تَبْدُوَ أَجْمَل) */
 const SCENES=[
   {id:'s1',kind:'fort',
    layers:[ L('fort',32,0,34,{z:2}), L('palm',7,0,13,{z:1,cls:'anim-sway'}),
@@ -339,7 +359,10 @@ const SCENES=[
    en:'The hoopoe returned to the tower and said: “O our ancient fort, guard this treasure for the generations to come. Every stone is a treasure in our hearts.” For hoopoes know how to keep secrets.'}
 ];
 
-/* sequence: story pages interleaved with mini-games */
+/* ===== تَرْتيبُ اللُّعْبَة =====
+   FLOW: تَرْتيبُ ما يَظْهَرُ واحِداً بَعْدَ الآخَر.
+   'cover'=الغِلاف، 'story'=صَفْحَةُ قِصَّة (s=رَقْمُها)، 'game'=لُعْبَةٌ صَغيرَة (g=نَوْعُها)، 'end'=النِّهايَة.
+   لاحِظْ كَيْفَ تَأْتي لُعْبَةٌ بَعْدَ كُلِّ صَفْحَة! */
 const FLOW=[
   {t:'cover'},
   {t:'story',s:0}, {t:'story',s:1},
@@ -352,7 +375,8 @@ const FLOW=[
   {t:'end'}
 ];
 
-/* ===== refs ===== */
+/* ===== الإِمْساكُ بِعَناصِرِ الصَّفْحَة =====
+   نَحْفَظُ عَناصِرَ HTML في مُتَغَيِّراتٍ حَتّى نَسْتَطيعَ تَغْييرَها بِسُهولَة (المَسْرَح، الأَزْرار، النَّص...) */
 const stage=document.getElementById('stage'), mini=document.getElementById('mini');
 const overlay=document.getElementById('overlay'), narration=document.getElementById('narration');
 const narAr=document.getElementById('narAr'), narEn=document.getElementById('narEn');
@@ -362,31 +386,38 @@ const homeBtn=document.getElementById('homeBtn'), soundBtn=document.getElementBy
 const navEl=document.getElementById('nav'), miniHud=document.getElementById('miniHud'), miniBtns=document.getElementById('miniBtns');
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
+// مُتَغَيِّراتُ الحالَة: pos=أَيْنَ نَحْنُ في FLOW، soundOn=هَلِ الصَّوْتُ مُشَغَّل، readOn=القِراءَةُ بِصَوْتٍ عالٍ
 let pos=0, choiceMade=false, soundOn=true, readOn=false;
 let curLayers=[], flapTimer=null, flapStep=0, miniCleanup=null;
 
+// النِّقاطُ الصَّغيرَةُ في الأَعْلى تُبَيِّنُ رَقْمَ الصَّفْحَة. نَصْنَعُ نُقْطَةً لِكُلِّ صَفْحَةِ قِصَّة.
 const storyNodes=FLOW.filter(n=>n.t==='story').length;
 (function buildDots(){for(let i=0;i<storyNodes;i++){const d=document.createElement('div');d.className='dot';dotsEl.appendChild(d);}})();
+// يُرْجِعُ رَقْمَ صَفْحَةِ القِصَّةِ الحالِيَّة (لِتَلْوينِ النُّقْطَةِ الصَّحيحَة)
 function storyIndexOf(p){let c=-1;for(let i=0;i<=p;i++)if(FLOW[i].t==='story')c++;return c;}
+// يُضيءُ النُّقْطَةَ المُوافِقَةَ لِلصَّفْحَةِ الحالِيَّة، وَيُخْفيها في الأَلْعابِ وَالغِلاف
 function syncDots(){const si=FLOW[pos].t==='story'?storyIndexOf(pos):-1;
   [...dotsEl.children].forEach((d,i)=>d.classList.toggle('on',i===si));
   dotsEl.style.visibility=si>=0?'visible':'hidden';}
 
-/* ===== audio ===== */
+/* ===== الأَصْوات =====
+   نَصْنَعُ الأَصْواتَ بِأَنْفُسِنا (بِدونِ مَلَفّات) عَنْ طَريقِ Web Audio.
+   tone: تُصْدِرُ نَغْمَةً واحِدَة. f=دَرَجَةُ الصَّوْت، dur=مُدَّتُها. */
 let actx=null;
-function tone(f,dur=.18,type='sine',g=.12,when=0){if(!soundOn)return;
+function tone(f,dur=.18,type='sine',g=.12,when=0){if(!soundOn)return;   // لو الصَّوْتُ مُطْفَأ، لا نَفْعَلُ شَيْئاً
   try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();
     const t=actx.currentTime+when,o=actx.createOscillator(),gn=actx.createGain();
     o.type=type;o.frequency.value=f;o.connect(gn);gn.connect(actx.destination);
     gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(g,t+.02);
     gn.gain.exponentialRampToValueAtTime(.0001,t+dur);o.start(t);o.stop(t+dur+.02);}catch(e){}}
-const sPage=()=>{tone(523,.16);tone(784,.2,'sine',.09,.06);};
-const sSpark=()=>{tone(1046,.12,'triangle',.06);tone(1568,.16,'triangle',.05,.05);};
-const sGood=()=>{tone(660,.13);tone(880,.16,'sine',.08,.05);tone(1175,.2,'triangle',.05,.11);};
-const sHit=()=>tone(180,.2,'sine',.08);
-const sWin=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.22,'sine',.09,i*.1));};
+const sPage=()=>{tone(523,.16);tone(784,.2,'sine',.09,.06);};                 // صَوْتُ قَلْبِ الصَّفْحَة
+const sSpark=()=>{tone(1046,.12,'triangle',.06);tone(1568,.16,'triangle',.05,.05);}; // صَوْتُ اللَّمَعان
+const sGood=()=>{tone(660,.13);tone(880,.16,'sine',.08,.05);tone(1175,.2,'triangle',.05,.11);}; // صَوْتُ النَّجاح
+const sHit=()=>tone(180,.2,'sine',.08);                                         // صَوْتُ الاِصْطِدام
+const sWin=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.22,'sine',.09,i*.1));}; // لَحْنُ الفَوْز
 
-/* ===== read aloud ===== */
+/* ===== القِراءَةُ بِصَوْتٍ عالٍ =====
+   يَقْرَأُ الجِهازُ نَصَّ الصَّفْحَةِ لِلطِّفْلِ عِنْدَ تَشْغيلِ الزِّرّ (بِالعَرَبِيَّةِ ثُمَّ الإِنْجِليزِيَّة). */
 let arVoice=null,enVoice=null;
 function pickVoices(){const vs=speechSynthesis.getVoices()||[];arVoice=vs.find(v=>/ar/i.test(v.lang))||null;enVoice=vs.find(v=>/en/i.test(v.lang))||vs[0]||null;}
 if('speechSynthesis'in window){pickVoices();speechSynthesis.onvoiceschanged=pickVoices;}
@@ -395,78 +426,94 @@ function speak(sc){if(!readOn||!('speechSynthesis'in window)||!sc)return;speechS
   if(sc.ar&&arVoice)say(sc.ar,arVoice,'ar',.92); if(sc.en)say(sc.en,enVoice,'en-US',.96);}
 const stopSpeak=()=>{if('speechSynthesis'in window)speechSynthesis.cancel();};
 
-/* ===== scene rendering ===== */
+/* ===== رَسْمُ المَشاهِد =====
+   هُنا نُحَوِّلُ بَياناتِ الصَّفْحَةِ إلى صُوَرٍ حَقيقِيَّةٍ عَلى الشّاشَة. */
 let sceneryEl=null;
+// يَمْسَحُ المَسْرَحَ (يُفَرِّغُهُ) قَبْلَ رَسْمِ صَفْحَةٍ جَديدَة، وَيوقِفُ رَفْرَفَةَ الطّائِر
 function clearStage(){stage.innerHTML='';sceneryEl=null;curLayers=[];if(flapTimer){clearInterval(flapTimer);flapTimer=null;}}
+// يَرْسُمُ الخَلْفِيَّة: السَّماء + الأَرْض (رَمْل أَوْ بَحْر) حَسَبَ نَوْعِ المَشْهَد
 function backdrop(kind){const sky=document.createElement('div');sky.className='band sky';stage.appendChild(sky);
   const g=document.createElement('div');g.className='band ground '+(kind==='sea'?'sea':'sand');stage.appendChild(g);
   sceneryEl=document.createElement('div');sceneryEl.className='scenery';stage.appendChild(sceneryEl);}
+// يَمُرُّ عَلى كُلِّ طَبَقَةٍ (صورَة) وَيَضَعُها في مَكانِها الصَّحيحِ عَلى المَسْرَح
 function renderLayers(layers){const root=sceneryEl||stage;
   layers.forEach(p=>{
-    if(p.spark){const s=document.createElement('div');s.className='spark';s.style.left=p.l+'%';s.style.top=p.t+'%';
+    if(p.spark){const s=document.createElement('div');s.className='spark';s.style.left=p.l+'%';s.style.top=p.t+'%'; // نُجَيْمَةٌ لامِعَة
       s.style.animationDelay=(p.d||0)+'s';s.style.transform=`scale(${p.s||1})`;if(reduce)s.style.opacity='.8';root.appendChild(s);return;}
     const el=document.createElement('div');el.className='layer'+(p.cls&&!reduce?(' '+p.cls):'');
     el.style.left=p.l+'%';el.style.width=p.w+'%';el.style.zIndex=p.z||1;
     if(p.b!=null)el.style.bottom=p.b+'%';if(p.t!=null)el.style.top=p.t+'%';
     el.dataset.depth=p.depth||.3;
-    if(p.glow){el.style.aspectRatio='1';el.style.borderRadius='50%';
+    if(p.glow){el.style.aspectRatio='1';el.style.borderRadius='50%';   // هالَةُ الكَنْزِ الذَّهَبِيَّة (دائِرَةٌ مُتَوَهِّجَة)
       el.style.background='radial-gradient(circle, rgba(255,247,214,.95) 0%, rgba(246,183,60,.6) 32%, rgba(246,183,60,0) 70%)';
       root.appendChild(el);curLayers.push(el);return;}
-    const im=document.createElement('img');im.src=p.img;im.alt='';if(p.bird)im.dataset.bird='1';
-    if(p.flip)im.style.transform='scaleX(-1)';el.appendChild(im);root.appendChild(el);curLayers.push(el);
+    const im=document.createElement('img');im.src=p.img;im.alt='';if(p.bird)im.dataset.bird='1'; // نُعَلِّمُ الطّائِرَ لِيُرَفْرِف
+    if(p.flip)im.style.transform='scaleX(-1)';el.appendChild(im);root.appendChild(el);curLayers.push(el); // flip=قَلْبٌ أُفُقِيّ
   });
   startFlap();}
+// صُوَرُ رَفْرَفَةِ الطّائِرِ الثَّلاث؛ نُبَدِّلُ بَيْنَها بِسُرْعَةٍ فَيَبْدو كَأَنَّهُ يُحَرِّكُ جَناحَيْه
 const FLAP=[S('bird_fly1'),S('bird_fly2'),S('bird_fly3'),S('bird_fly2')];
+// يُشَغِّلُ الرَّفْرَفَة: كُلَّ 170 جُزْءاً مِنَ الثّانِيَةِ نُغَيِّرُ صورَةَ الطّائِر
 function startFlap(){const birds=[...stage.querySelectorAll('img[data-bird]')];if(!birds.length||reduce)return;flapStep=0;
   flapTimer=setInterval(()=>{flapStep=(flapStep+1)%FLAP.length;birds.forEach(b=>{const f=b.style.transform.includes('-1');b.src=FLAP[flapStep];});},170);}
 
-/* ===== top-level render dispatch ===== */
-function show(el,on){el.classList.toggle('hidden',!on);}
+/* ===== المُوَزِّعُ الرَّئيسِيّ =====
+   render() هُوَ القَلْب: يَنْظُرُ أَيْنَ نَحْنُ في FLOW ثُمَّ يَرْسُمُ الشَّيْءَ الصَّحيح. */
+function show(el,on){el.classList.toggle('hidden',!on);}   // يُظْهِرُ أَوْ يُخْفي عُنْصُراً
+// يُنَظِّفُ اللُّعْبَةَ الصَّغيرَةَ السّابِقَةَ قَبْلَ الاِنْتِقالِ (حَتّى لا تَبْقى أَشْياءُ قَديمَة)
 function cleanupMini(){if(miniCleanup){miniCleanup();miniCleanup=null;}mini.innerHTML='';show(mini,false);
   show(miniHud,false);miniHud.innerHTML='';show(miniBtns,false);miniBtns.innerHTML='';}
 
+// يَرْسُمُ العُقْدَةَ الحالِيَّة: غِلاف؟ نِهايَة؟ لُعْبَة؟ أَمْ صَفْحَةُ قِصَّة؟
 function render(){
-  const node=FLOW[pos];
+  const node=FLOW[pos];   // العُقْدَةُ الحالِيَّةُ (أَيْنَ نَحْنُ الآن)
   stopSpeak(); cleanupMini();
   stage.className=''; clearStage(); overlay.className='hidden'; overlay.innerHTML='';
   show(choicesEl,false); choicesEl.innerHTML=''; choiceMade=false;
-  if(node.t==='cover'){renderCover();syncDots();return;}
-  if(node.t==='end'){renderEnd();syncDots();return;}
-  if(node.t==='game'){renderGame(node.g);syncDots();return;}
-  // story
-  const sc=SCENES[node.s];
+  if(node.t==='cover'){renderCover();syncDots();return;}   // الغِلاف
+  if(node.t==='end'){renderEnd();syncDots();return;}       // النِّهايَة
+  if(node.t==='game'){renderGame(node.g);syncDots();return;} // لُعْبَةٌ صَغيرَة
+  // وَإِلّا فَهِيَ صَفْحَةُ قِصَّة:
+  const sc=SCENES[node.s];                                 // بَياناتُ هَذِهِ الصَّفْحَة
   stage.className='kind-'+sc.kind; stage.style.cursor='pointer';
-  backdrop(sc.kind); renderLayers(sc.layers||[]);
-  narAr.textContent=sc.ar||''; narEn.textContent=sc.en||''; show(narration,true);
+  backdrop(sc.kind); renderLayers(sc.layers||[]);          // ارْسُمِ الخَلْفِيَّةَ ثُمَّ الرُّسوم
+  narAr.textContent=sc.ar||''; narEn.textContent=sc.en||''; show(narration,true); // اكْتُبِ النَّصّ
   narration.style.animation='none';void narration.offsetWidth;narration.style.animation='';
   show(navEl,true); backBtn.style.visibility='visible';
   nextLabel.textContent=(pos===FLOW.length-2)?'Finish':'Next';
+  // إذا كانَتِ الصَّفْحَةُ فيها اخْتِيار، نُظْهِرُ البِطاقاتِ وَنُخْفي زِرَّ "التّالي" حَتّى يَخْتار
   if(sc.choice){renderChoices(sc);nextBtn.style.visibility='hidden';}else nextBtn.style.visibility='visible';
   syncDots(); speak(sc);
-  if((sc.layers||[]).some(l=>l.spark||l.glow))sSpark(); else sPage();
+  if((sc.layers||[]).some(l=>l.spark||l.glow))sSpark(); else sPage();  // اخْتَرِ الصَّوْتَ المُناسِب
 }
 
+// يَرْسُمُ بِطاقاتِ الاِخْتِيارِ الثَّلاثَ في صَفْحَةِ السُّؤال
 function renderChoices(sc){show(choicesEl,true);
   sc.options.forEach(opt=>{const c=document.createElement('button');c.className='choice';c.type='button';c.setAttribute('aria-label',opt.en);
     c.innerHTML=`<span class="thumb"><img src="${S(opt.thumb)}" alt=""></span><span class="ar">${opt.ar}</span><span class="en">${opt.en}</span>`;
     c.addEventListener('click',e=>{e.stopPropagation();pickChoice(opt,c);});choicesEl.appendChild(c);});}
+// عِنْدَما يَخْتارُ الطِّفْلُ بِطاقَة: نُظْهِرُ الرَّدَّ، وَنُعَتِّمُ باقِيَ البِطاقات (لا إِجابَةَ خاطِئَة)
 function pickChoice(opt,el){sGood();choiceMade=true;[...choicesEl.children].forEach(c=>c.classList.add('dimmed'));
   el.classList.remove('dimmed');el.classList.add('picked');narAr.textContent=opt.rAr;narEn.textContent=opt.rEn;
   narration.style.animation='none';void narration.offsetWidth;narration.style.animation='';
   nextLabel.textContent='Keep thinking';nextBtn.style.visibility='visible';if(readOn)speak({ar:opt.rAr,en:opt.rEn});}
 
-/* ===== navigation ===== */
+/* ===== التَّنَقُّل (التّالي / السّابِق) ===== */
+// go: يَذْهَبُ إلى عُقْدَةٍ مُعَيَّنَةٍ في FLOW ثُمَّ يَرْسُمُها
 function go(p){stopSpeak();pos=Math.max(0,Math.min(FLOW.length-1,p));render();
   const n=FLOW[pos];if(n.t==='story')sPage();}
+// next: يَنْتَقِلُ لِلْأَمام. لكِنْ في صَفْحَةِ السُّؤالِ لا نَنْتَقِلُ حَتّى يَخْتارَ الطِّفْل
 function next(){const n=FLOW[pos];if(n.t==='story'){const sc=SCENES[n.s];if(sc.choice&&!choiceMade)return;}if(pos<FLOW.length-1)go(pos+1);}
+// prev: يَرْجِعُ لِلْوَراءِ إلى صَفْحَةِ قِصَّةٍ (نَتَخَطّى الأَلْعابَ عِنْدَ الرُّجوع)
 function prev(){
   // step back to the previous STORY/cover node (skip replaying a finished mini-game forward)
   let p=pos-1; while(p>0&&FLOW[p].t==='game')p--; if(p>=0)go(p);
 }
-stage.addEventListener('click',()=>{const n=FLOW[pos];if(n.t!=='story')return;const sc=SCENES[n.s];if(sc.choice&&!choiceMade)return;next();});
+// نَسْتَمِعُ لِلَمْسَاتِ الطِّفْلِ: لَمْسُ الشّاشَة، وَأَزْرارُ التّالي/السّابِق/البَيْت
+stage.addEventListener('click',()=>{const n=FLOW[pos];if(n.t!=='story')return;const sc=SCENES[n.s];if(sc.choice&&!choiceMade)return;next();}); // لَمْسُ المَسْرَح = التّالي
 nextBtn.addEventListener('click',e=>{e.stopPropagation();next();});
 backBtn.addEventListener('click',e=>{e.stopPropagation();prev();});
-homeBtn.addEventListener('click',e=>{e.stopPropagation();go(0);});
+homeBtn.addEventListener('click',e=>{e.stopPropagation();go(0);});   // زِرُّ البَيْت = العَوْدَةُ لِلْغِلاف
 soundBtn.addEventListener('click',e=>{e.stopPropagation();soundOn=!soundOn;soundBtn.classList.toggle('off',!soundOn);if(soundOn)sPage();});
 readBtn.addEventListener('click',e=>{e.stopPropagation();readOn=!readOn;readBtn.classList.toggle('off',!readOn);
   const n=FLOW[pos];if(readOn&&n.t==='story')speak(SCENES[n.s]);else stopSpeak();});
@@ -475,20 +522,23 @@ addEventListener('keydown',e=>{const n=FLOW[pos];
     if(n.t==='cover'){go(1);return;}if(n.t==='end'){go(0);return;}next();}
   else if(e.key==='ArrowLeft'){if(n.t==='game')return;e.preventDefault();prev();}});
 
-/* swipe (story only) */
-let tx=0,ty=0;
+/* ===== السَّحْبُ بِالإِصْبَع (في صَفَحاتِ القِصَّةِ فَقَط) =====
+   إذا سَحَبَ الطِّفْلُ يَمينًا أَوْ يَسارًا نَنْتَقِلُ بَيْنَ الصَّفَحات. */
+let tx=0,ty=0;   // مَكانُ بِدايَةِ اللَّمْسَة
 addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
 addEventListener('touchend',e=>{const n=FLOW[pos];if(n.t!=='story')return;
   const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
   if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy))return;const sc=SCENES[n.s];
   if(dx<0){if(!(sc.choice&&!choiceMade))next();}else prev();},{passive:true});
 
-/* parallax */
+/* ===== العُمْق (Parallax) =====
+   تَتَحَرَّكُ الرُّسومُ القَريبَةُ أَكْثَرَ مِنَ البَعيدَةِ مَعَ حَرَكَةِ المُؤَشِّر، فَيَبْدو المَشْهَدُ ثُلاثِيَّ الأَبْعاد. */
 function parallax(nx,ny){if(reduce)return;curLayers.forEach(el=>{const d=parseFloat(el.dataset.depth)||.3;
   el.style.transform=`translate(${nx*d*14}px,${ny*d*9}px)`;});}
 addEventListener('pointermove',e=>{if(FLOW[pos].t!=='story')return;parallax((e.clientX/innerWidth-.5)*2,(e.clientY/innerHeight-.5)*2);});
 
-/* ===== COVER ===== */
+/* ===== الغِلاف (أَوَّلُ شاشَة) ===== */
+// يَرْسُمُ مَشْهَدَ المَدينَةِ وَبِطاقَةَ العُنْوانِ مَعَ زِرِّ "ابدأ"
 function renderCover(){
   stage.className='kind-town';backdrop('town');
   renderLayers([ L('house',8,0,14,{z:2}),L('house2',26,0,16,{z:2}),L('house',46,0,12,{z:2}),L('house2',64,0,15,{z:2}),
@@ -503,11 +553,13 @@ function renderCover(){
     <button class="btn btn-pill btn-primary" id="startBtn" style="margin-top:22px;font-size:20px;padding:14px 30px;">
       <svg viewBox="0 0 24 24" fill="currentColor" style="width:22px;height:22px"><path d="M8 5v14l11-7z"/></svg><span>ابدأ · Start</span></button></div>
     <div class="byline">قصة: موزة بنت ثاني آل ثاني · Story by Moza Thani Al-Thani</div>`;
+  // زِرُّ "ابدأ": نُشَغِّلُ الصَّوْتَ (يَحْتاجُ لَمْسَةً أولى) ثُمَّ نَذْهَبُ لِأَوَّلِ صَفْحَة
   document.getElementById('startBtn').addEventListener('click',e=>{e.stopPropagation();
     try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();}catch(_){}
     go(1);});
 }
-/* ===== END ===== */
+/* ===== النِّهايَة ===== */
+// شاشَةُ النِّهايَة: نُجومٌ وَرِسالَةٌ «الكَنْزُ الحَقيقيُّ هُوَ تُراثُنا» وَزِرُّ إِعادَة
 function renderEnd(){stopSpeak();stage.className='kind-finale';backdrop('finale');
   renderLayers([ L('fort',32,0,40,{z:2}),{img:S('treasure_glow'),l:40,b:22,w:24,z:3,cls:'anim-glow',glow:true},
     L('bird_fly1',70,52,13,{z:6,cls:'anim-drift',bird:true}),...SPARKS(5,{l:30,t:16,w:40,h:32}) ]);
@@ -525,25 +577,29 @@ function renderEnd(){stopSpeak();stage.className='kind-finale';backdrop('finale'
 function star(){return '<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.1 6.6.8-4.9 4.6 1.3 6.5L12 17.5 6.1 20.6l1.3-6.5L2.5 8.9l6.6-.8z"/></svg>';}
 
 /* ===================================================================
-   MINI-GAMES
+   الأَلْعابُ الصَّغيرَة (ثَلاثُ أَلْعاب):
+   ١) الطَّيَران   ٢) جَمْعُ اللُّؤْلُؤ   ٣) تَرْكيبُ الصّورَة
    =================================================================== */
+// يُجَهِّزُ اللُّعْبَةَ الصَّغيرَة: يُخْفي نُصوصَ القِصَّة، وَيُضيفُ زِرَّ "تَخَطّي" ثُمَّ يُشَغِّلُ اللُّعْبَةَ المَطْلوبَة
 function renderGame(g){
   show(navEl,false); show(narration,false); show(choicesEl,false);
   show(mini,true); show(miniHud,true); show(miniBtns,true);
   stage.style.cursor='default';
-  // skip button (user freedom) on every mini-game
+  // زِرُّ "تَخَطّي" في كُلِّ لُعْبَة (حَتّى يَسْتَطيعَ المُعَلِّمُ أَوِ الطِّفْلُ تَجاوُزَها)
   miniBtns.innerHTML=`<span></span><button class="btn btn-pill btn-ghost" id="skipBtn" style="padding:9px 16px;font-size:14px;">
     <span>تخطّي · Skip</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l8 8-8 8M14 4v16"/></svg></button>`;
   document.getElementById('skipBtn').addEventListener('click',e=>{e.stopPropagation();win();});
+  // نَخْتارُ اللُّعْبَةَ حَسَبَ g
   if(g==='fly')startFly(); else if(g==='hunt')startHunt(); else if(g==='puzzle')startPuzzle();
 }
+// عِنْدَ الفَوْز: نُشَغِّلُ لَحْنَ الفَوْزِ ثُمَّ نَنْتَقِلُ لِلصَّفْحَةِ التّالِيَة
 function win(){ sWin(); next(); }
 
-/* ---------- 1) FLYING GAME — 2.5D "you are the hoopoe" ----------
-   Obstacles rush toward the camera from a vanishing point, growing with depth.
-   You ARE the bird (big, near the camera): slide left/right to dodge, reach the Sheikh's house. */
+/* ---------- ١) لُعْبَةُ الطَّيَران — بِعُمْقٍ (2.5D) ----------
+   أَنْتَ الهُدْهُد! العَوائِقُ (نَخيلٌ وَغُيوم) تَأْتي مِنَ البَعيدِ وَتَكْبُرُ كَأَنَّها تَقْتَرِبُ مِنْك.
+   حَرِّكِ الطّائِرَ يَمينًا وَيَسارًا لِتَتَجَنَّبَها وَتَصِلَ إلى بَيْتِ الشَّيْخ. */
 function startFly(){
-  const HZ=0.40;                         // horizon / vanishing point (fraction from top)
+  const HZ=0.40;                         // خَطُّ الأُفُقِ / نُقْطَةُ التَّلاشي (نِسْبَةٌ مِنَ الأَعْلى)
   const skyEl=document.createElement('div');skyEl.className='band sky';
   skyEl.style.background='linear-gradient(180deg,#bfe3f4,#dceef9 '+(HZ*100)+'%)';mini.appendChild(skyEl);
   const grd=document.createElement('div');
@@ -566,12 +622,14 @@ function startFly(){
   flyer.innerHTML='<img src="'+S('bird_fly1')+'" alt="" data-bird="1">';mini.appendChild(flyer);
   startFlap();
 
-  const W=()=>mini.clientWidth||1, H=()=>mini.clientHeight||1;
-  const birdYf=0.80;                      // bird plane (where collisions happen)
-  let birdX=0.5, targetX=0.5;
+  const W=()=>mini.clientWidth||1, H=()=>mini.clientHeight||1;   // عَرْضُ وَطولُ الشّاشَة
+  const birdYf=0.80;                      // مُسْتَوى الطّائِرِ (حَيْثُ يَحْدُثُ الاِصْطِدام)
+  let birdX=0.5, targetX=0.5;             // مَكانُ الطّائِرِ الأُفُقِيّ (0=يَسار، 1=يَمين)
+  // القُلوبُ (المُحاوَلات)=3، target=مُدَّةُ الوُصول، وَباقي المُتَغَيِّراتِ لِتَتَبُّعِ العَوائِق
   let obstacles=[], spawnT=.5, elapsed=0, target=22, travel=2.6, hearts=3, invuln=0, arriving=false, goal=null, done=false;
   let last=performance.now(), raf=0;
 
+  // يُحَدِّدُ وِجْهَةَ الطّائِرِ حَسَبَ مَكانِ إِصْبَعِ الطِّفْلِ (نَمْنَعُهُ مِنَ الخُروجِ عَنِ الحَوافّ)
   function setX(cx){const r=mini.getBoundingClientRect();targetX=Math.max(.12,Math.min(.88,(cx-r.left)/r.width));}
   const onMove=e=>setX(e.touches?e.touches[0].clientX:e.clientX);
   mini.addEventListener('pointermove',onMove);mini.addEventListener('touchmove',onMove,{passive:true});
@@ -579,104 +637,117 @@ function startFly(){
   const onKey=e=>{if(e.key==='ArrowLeft')targetX=Math.max(.12,targetX-.12);if(e.key==='ArrowRight')targetX=Math.min(.88,targetX+.12);};
   addEventListener('keydown',onKey);
 
+  // project: يَحْسُبُ حَجْمَ العائِقِ وَمَكانَهُ حَسَبَ العُمْقِ z (0=بَعيدٌ صَغير، 1=قَريبٌ كَبير)
   function project(z,lane){const p=z*z;return{scale:0.14+p*1.05, sx:0.5+lane*0.46*(0.25+0.75*z), sy:HZ+(birdYf-HZ)*p};}
+  // place: يَضَعُ العائِقَ عَلى الشّاشَةِ بِالحَجْمِ وَالمَكانِ الصَّحيح
   function place(el,z,lane,cloud){const pr=project(z,lane);
     const baseW=cloud?26:15, w=baseW*pr.scale;
     el.style.left=(pr.sx*100)+'%'; el.style.top=(pr.sy*100)+'%'; el.style.width=w+'%';
     if(cloud){el.style.height=(w*.62)+'%';el.style.transform='translate(-50%,-50%)';}
     else el.style.transform='translate(-50%,-100%)';
     el.style.zIndex=20+Math.floor(z*30);}
+  // spawn: يَخْلُقُ عائِقاً جَديداً (نَخْلَة أَوْ غَيْمَة) في مَسارٍ عَشْوائِيٍّ عِنْدَ نُقْطَةِ التَّلاشي
   function spawn(){const lane=Math.random()*2-1, cloud=Math.random()<0.4;
     const el=document.createElement('div');el.className=cloud?'cloud':'obs';
     el.dataset.lane=lane;el.dataset.z='0';el.dataset.hit='0';el.dataset.cloud=cloud?'1':'0';
     if(!cloud)el.innerHTML='<img src="'+S('palm')+'" alt="">';
     place(el,0,lane,cloud);mini.appendChild(el);obstacles.push(el);}
+  // loseHeart: عِنْدَ الاِصْطِدام نَفْقِدُ قَلْباً. وَإذا انْتَهَتِ القُلوبُ نُعيدُ الجَوْلَةَ بِلُطْفٍ (بِلا خَسارَة)
   function loseHeart(){if(invuln>0)return;hearts--;invuln=1.4;sHit();flyer.classList.add('hit');
     const hs=miniHud.querySelectorAll('#hearts svg');if(hs[hearts])hs[hearts].classList.add('lost');
     setTimeout(()=>flyer.classList.remove('hit'),1000);
     if(hearts<=0){obstacles.forEach(o=>o.remove());obstacles=[];elapsed=0;arriving=false;if(goal){goal.remove();goal=null;}
       hearts=3;invuln=1.6;miniHud.querySelectorAll('#hearts svg').forEach(s=>s.classList.remove('lost'));}}
 
+  // loop: يَعْمَلُ عَشَراتِ المَرّاتِ في الثّانِيَةِ لِتَحْريكِ كُلِّ شَيْءٍ (هَذا قَلْبُ اللُّعْبَة)
   function loop(now){
     if(done)return;
-    const dt=Math.min(.05,(now-last)/1000);last=now;
+    const dt=Math.min(.05,(now-last)/1000);last=now;   // dt=الزَّمَنُ مُنْذُ اللَّقْطَةِ السّابِقَة
     if(H()<2){raf=requestAnimationFrame(loop);return;}
     elapsed+=dt; if(invuln>0)invuln-=dt;
-    birdX+=(targetX-birdX)*Math.min(1,dt*9);
+    birdX+=(targetX-birdX)*Math.min(1,dt*9);            // الطّائِرُ يَتَّبِعُ الإِصْبَعَ بِنُعومَة
     flyer.style.left=(birdX*100)+'%'; flyer.style.top=(birdYf*100)+'%';
-    flyer.style.transform='translate(-50%,-50%) rotate('+((targetX-birdX)*45)+'deg)';
+    flyer.style.transform='translate(-50%,-50%) rotate('+((targetX-birdX)*45)+'deg)'; // يَميلُ عِنْدَ الحَرَكَة
 
-    if(!arriving){ spawnT-=dt; if(spawnT<=0){spawn();spawnT=0.85;}
-      bar.style.width=Math.min(100,elapsed/target*100)+'%';
-      if(elapsed>=target){arriving=true;
+    if(!arriving){ spawnT-=dt; if(spawnT<=0){spawn();spawnT=0.85;}   // نَخْلُقُ عائِقاً كُلَّ فَتْرَة
+      bar.style.width=Math.min(100,elapsed/target*100)+'%';          // شَريطُ التَّقَدُّم
+      if(elapsed>=target){arriving=true;                             // وَصَلْنا! يَظْهَرُ بَيْتُ الشَّيْخ
         goal=document.createElement('div');goal.className='goalHouse';goal.dataset.z='0';
         goal.innerHTML='<img src="'+S('house2')+'" alt="">';mini.appendChild(goal);}
     }
+    // نُحَرِّكُ كُلَّ العَوائِقِ نَحْوَ الكاميرا وَنَتَحَقَّقُ مِنَ الاِصْطِدام
     for(let i=obstacles.length-1;i>=0;i--){const o=obstacles[i];
       let z=parseFloat(o.dataset.z)+dt/travel; o.dataset.z=z; const lane=parseFloat(o.dataset.lane), cloud=o.dataset.cloud==='1';
       place(o,z,lane,cloud);
       const pr=project(z,lane);
+      // اصْطِدام: إذا اقْتَرَبَ العائِقُ (z قَريبٌ مِن 1) وَكانَ في نَفْسِ مَكانِ الطّائِر
       if(invuln<=0 && o.dataset.hit==='0' && z>0.84 && z<1.08 && Math.abs(pr.sx-birdX)<0.12){o.dataset.hit='1';loseHeart();}
-      if(z>1.2){o.remove();obstacles.splice(i,1);}
+      if(z>1.2){o.remove();obstacles.splice(i,1);}   // مَرَّ العائِقُ، نَحْذِفُه
     }
     if(goal){let z=parseFloat(goal.dataset.z)+dt/travel; goal.dataset.z=z; const pr=project(z,0);
       const w=34*pr.scale; goal.style.left='50%';goal.style.top=(pr.sy*100)+'%';goal.style.width=w+'%';
       goal.style.transform='translate(-50%,-100%)';goal.style.zIndex=20+Math.floor(z*30);
-      if(z>=1){done=true;cleanup();win();return;}}
-    raf=requestAnimationFrame(loop);
+      if(z>=1){done=true;cleanup();win();return;}}   // وَصَلْنا لِلْبَيْت = فُزْنا!
+    raf=requestAnimationFrame(loop);                 // اطْلُبِ اللَّقْطَةَ التّالِيَة
   }
   raf=requestAnimationFrame(loop);
+  // cleanup: يوقِفُ اللُّعْبَةَ وَيُزيلُ المُسْتَمِعينَ عِنْدَ الخُروجِ مِنْها
   function cleanup(){done=true;cancelAnimationFrame(raf);mini.removeEventListener('pointermove',onMove);
     mini.removeEventListener('touchmove',onMove);mini.removeEventListener('touchstart',onMove);removeEventListener('keydown',onKey);}
   miniCleanup=cleanup;
 }
+// heart: يُرْجِعُ رَسْمَ قَلْبٍ صَغيرٍ (SVG) لِعَرْضِ عَدَدِ المُحاوَلات
 function heart(){return '<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9C1 9 2.5 5 6 5c2 0 3.2 1.2 4 2.3C10.8 6.2 12 5 14 5c3.5 0 5 4 3.5 7-2.5 4.5-9.5 9-9.5 9z"/></svg>';}
 
-/* ---------- 2) PEARL HUNT ---------- */
+/* ---------- ٢) لُعْبَةُ جَمْعِ اللُّؤْلُؤ ----------
+   نَنْثُرُ ٨ لَآلِئَ في البَحْر؛ كُلَّما نَقَرَ الطِّفْلُ لُؤْلُؤَةً تَخْتَفي وَيَنْقُصُ العَدَّاد. عِنْدَ الصِّفْر: فُزْنا! */
 function startHunt(){
-  stage.className='kind-sea'; backdrop('sea');
+  stage.className='kind-sea'; backdrop('sea');   // خَلْفِيَّةُ البَحْر
   renderLayers([ L('house2',84,0,15,{z:1}),L('dhow',10,0,20,{z:2,cls:'anim-float'}),L('dhow',62,0,16,{z:2,cls:'anim-float'}),
     L('bird_fly1',40,58,13,{z:6,cls:'anim-drift',bird:true}) ]);
-  const TOTAL=8; let left=TOTAL;
+  const TOTAL=8; let left=TOTAL;    // TOTAL=عَدَدُ اللَّآلِئ، left=الباقي
   miniHud.innerHTML=`<div class="mini-banner">اجْمَعِ اللُّؤْلُؤَ مِنَ البَحْرِ!<small>Tap each pearl to collect it</small></div>
     <div class="counter"><span class="pic"><img src="${S('pearl')}" alt=""></span><b id="pc">${TOTAL}</b><span style="font-family:'Tajawal';font-weight:700;font-size:13px;color:var(--fg-soft)">مُتَبَقٍّ · left</span></div>`;
-  const pc=document.getElementById('pc');
-  // scatter pearls in the sea region (lower part of screen, below the horizon ~ top 60%-90%)
+  const pc=document.getElementById('pc');   // عُنْصُرُ العَدّاد
+  // نَنْثُرُ اللَّآلِئَ في مِنْطَقَةِ البَحْرِ (الجُزْءُ السُّفْلِيُّ)، وَنَتَجَنَّبُ تَراكُبَها
   const placed=[];
   for(let i=0;i<TOTAL;i++){
     let x,y,tries=0;
-    do{ x=8+Math.random()*84; y=60+Math.random()*30; tries++; }
-    while(tries<30 && placed.some(p=>Math.abs(p.x-x)<12 && Math.abs(p.y-y)<10));
+    do{ x=8+Math.random()*84; y=60+Math.random()*30; tries++; }   // مَكانٌ عَشْوائِيّ
+    while(tries<30 && placed.some(p=>Math.abs(p.x-x)<12 && Math.abs(p.y-y)<10));  // لا تَقْتَرِبْ مِنْ أُخْرى
     placed.push({x,y});
     const b=document.createElement('button');b.className='seapearl';b.type='button';b.setAttribute('aria-label','pearl');
     b.style.left=x+'%';b.style.top=y+'%';
-    if(!reduce)b.style.animation=`floaty ${3+Math.random()*1.5}s ease-in-out ${Math.random()}s infinite`;
+    if(!reduce)b.style.animation=`floaty ${3+Math.random()*1.5}s ease-in-out ${Math.random()}s infinite`;  // تَطْفو بِلُطْف
     b.innerHTML=`<img src="${S('pearl')}" alt="">`;
-    b.addEventListener('click',e=>{e.stopPropagation();if(b.classList.contains('gone'))return;
+    // عِنْدَ النَّقْرِ عَلى لُؤْلُؤَة:
+    b.addEventListener('click',e=>{e.stopPropagation();if(b.classList.contains('gone'))return;  // لا نَحْسُبُها مَرَّتَيْن
       b.classList.add('gone');sGood();
-      left--; pc.textContent=left;                 // count DOWN
-      const remove=()=>b.remove();                 // pearl truly disappears
+      left--; pc.textContent=left;                 // يَنْقُصُ العَدّاد (٣ ← ٢ ← ١ ...)
+      const remove=()=>b.remove();                 // تَخْتَفي اللُّؤْلُؤَةُ نِهائِيًّا
       b.addEventListener('animationend',remove,{once:true}); setTimeout(remove,500);
-      if(left<=0){setTimeout(()=>{cleanup();win();},480);}});
+      if(left<=0){setTimeout(()=>{cleanup();win();},480);}});   // جَمَعْنا الكُلَّ = فُزْنا
     mini.appendChild(b);
   }
   function cleanup(){}
   miniCleanup=cleanup;
 }
 
-/* ---------- 3) PUZZLE ---------- */
+/* ---------- ٣) لُعْبَةُ تَرْكيبِ الصّورَة ----------
+   نُقَطِّعُ صورَةَ القافِلَةِ إلى ٩ قِطَعٍ (3×3) وَنَخْلِطُها. يُبَدِّلُ الطِّفْلُ قِطْعَتَيْنِ حَتّى تَكْتَمِلَ الصّورَة. */
 function startPuzzle(){
   stage.className='kind-town'; backdrop('town');
-  const N=3, IMG='url(art/puzzle_caravan.png)';
+  const N=3, IMG='url(art/puzzle_caravan.png)';   // N=عَدَدُ القِطَعِ في الصَّفّ، IMG=الصّورَة
   miniHud.innerHTML=`<div class="mini-banner">رَكِّبِ الصُّورَةَ! بَدِّلْ بَيْنَ القِطَعِ.<small>Build the picture — tap two tiles to swap them</small></div>`;
   const ref=document.createElement('div');ref.id='puzzleRef';ref.style.backgroundImage=IMG;mini.appendChild(ref);
   const grid=document.createElement('div');grid.id='puzzle';grid.style.gridTemplateColumns=`repeat(${N},1fr)`;mini.appendChild(grid);
-  // order[i] = which correct-cell's image is shown at position i
+  // order[i] = أَيُّ قِطْعَةٍ صَحيحَةٍ تَظْهَرُ في المَكانِ i (نَبْدَأُ مُرَتَّبًا ثُمَّ نَخْلِط)
   let order=[...Array(N*N).keys()];
   do{ for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];} }
-  while(order.every((v,i)=>v===i)); // ensure shuffled
-  let sel=-1;
+  while(order.every((v,i)=>v===i)); // نَتَأَكَّدُ أَنَّها مَخْلوطَةٌ فِعْلاً
+  let sel=-1;               // القِطْعَةُ المُختارَة (-1 = لا شَيء)
   const tiles=[];
+  // paint: يَرْسُمُ القِطَعَ التِّسْعَ حَسَبَ التَّرْتيبِ الحالِيّ
   function paint(){grid.innerHTML='';tiles.length=0;
     order.forEach((cell,i)=>{
       const t=document.createElement('div');t.className='ptile';t.dataset.pos=i;
@@ -686,11 +757,12 @@ function startPuzzle(){
       t.addEventListener('click',e=>{e.stopPropagation();tap(i);});
       grid.appendChild(t);tiles.push(t);
     });}
+  // tap: عِنْدَ لَمْسِ قِطْعَة. أَوَّلُ لَمْسَةٍ تَخْتارُها، وَالثّانِيَةُ تُبَدِّلُ القِطْعَتَيْن
   function tap(i){
-    if(sel===-1){sel=i;tiles[i].classList.add('sel');tone(620,.1);return;}
-    if(sel===i){sel=-1;tiles[i].classList.remove('sel');return;}
-    [order[sel],order[i]]=[order[i],order[sel]];sel=-1;sGood();paint();
-    if(order.every((v,k)=>v===k)){ // solved
+    if(sel===-1){sel=i;tiles[i].classList.add('sel');tone(620,.1);return;}   // اخْتَرْنا القِطْعَةَ الأولى
+    if(sel===i){sel=-1;tiles[i].classList.remove('sel');return;}             // لَمَسَ نَفْسَها = إِلْغاء
+    [order[sel],order[i]]=[order[i],order[sel]];sel=-1;sGood();paint();      // بَدِّلْ ثُمَّ أَعِدِ الرَّسْم
+    if(order.every((v,k)=>v===k)){ // إذا صارَتْ كُلُّ قِطْعَةٍ في مَكانِها = اكْتَمَلَتِ الصّورَة
       grid.querySelectorAll('.ptile').forEach(t=>t.classList.add('fix'));
       setTimeout(()=>{cleanup();win();},500);
     }
@@ -700,12 +772,15 @@ function startPuzzle(){
   miniCleanup=cleanup;
 }
 
-/* ===== boot ===== */
+/* ===== التَّشْغيلُ الأَوَّلِيّ (Boot) ===== */
+// preload: يُحَمِّلُ كُلَّ الصُّوَرِ مُسْبَقًا حَتّى تَظْهَرَ اللُّعْبَةُ بِسُرْعَةٍ بِلا تَقَطُّع
 function preload(){const names=['bird_fly1','bird_fly2','bird_fly3','fort','house','house2','palm','dhow','camel','pearl'];
   return Promise.all(names.map(n=>new Promise(r=>{const im=new Image();im.onload=im.onerror=r;im.src=S(n);}))
     .concat(new Promise(r=>{const im=new Image();im.onload=im.onerror=r;im.src='art/puzzle_caravan.png';})));}
-soundBtn.classList.remove('off'); readBtn.classList.add('off');
+soundBtn.classList.remove('off'); readBtn.classList.add('off');   // الحالَةُ الأولى لِلْأَزْرار
+// بَعْدَ تَحْميلِ الصُّوَر: ارْسُمِ الغِلافَ ثُمَّ أَخْفِ شاشَةَ التَّحْميل
 preload().then(()=>{render();const l=document.getElementById('loader');l.style.opacity='0';setTimeout(()=>l.remove(),500);});
+// Service Worker: يَجْعَلُ اللُّعْبَةَ تَعْمَلُ بِدونِ إِنْتَرْنِت بَعْدَ أَوَّلِ فَتْح
 if('serviceWorker'in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 </script>
 </body>
